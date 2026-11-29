@@ -13,7 +13,7 @@ const SITE_NAME = "InnerSpark Africa"
 const FROM_ADDRESS = `${SITE_NAME} <noreply@innersparkafrica.com>`
 const REPLY_TO = "info@innersparkafrica.com"
 const ADMIN_NOTIFICATION_EMAIL = "info@innersparkafrica.com"
-const RESEND_GATEWAY_URL = "https://connector-gateway.lovable.dev/resend"
+const RESEND_GATEWAY_URL = "https://api.resend.com"
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -306,11 +306,10 @@ Deno.serve(async (req) => {
     status: 'pending',
   })
 
-  const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY')
   const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY')
 
-  if (!LOVABLE_API_KEY || !RESEND_API_KEY) {
-    const err = 'Missing LOVABLE_API_KEY or RESEND_API_KEY'
+  if (!RESEND_API_KEY) {
+    const err = 'Missing RESEND_API_KEY'
     console.error(err)
     await supabase.from('email_send_log').insert({
       message_id: messageId,
@@ -351,8 +350,7 @@ Deno.serve(async (req) => {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${LOVABLE_API_KEY}`,
-          'X-Connection-Api-Key': RESEND_API_KEY,
+          'Authorization': `Bearer ${RESEND_API_KEY}`,
           'Idempotency-Key': idempotencyKey,
         },
         body: JSON.stringify({
