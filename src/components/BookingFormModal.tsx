@@ -77,16 +77,18 @@ const UGX_PER_USD = 3400;
 const usd = (ugx: number) => `$${Math.round(ugx / UGX_PER_USD)}`;
 
 // KaCyber Pay links, one per session type and currency.
-// Uganda = UGX, Kenya = KES, everyone else (incl. Tanzania) = USD.
+// Uganda = UGX, Kenya = KES, Tanzania = TZS, everyone else = USD.
 const KACYBER_LINKS = {
   video: {
     UGX: "https://kacyberpay.com/pay/f72tuvdf8i",
     KES: "https://kacyberpay.com/pay/ix6rauq9mg",
+    TZS: "https://kacyberpay.com/pay/8mykqreijm",
     USD: "https://kacyberpay.com/pay/p29w5he59p",
   },
   chat: {
     UGX: "https://kacyberpay.com/pay/x4wesym2xt",
     KES: "https://kacyberpay.com/pay/d8eepjwtmp",
+    TZS: "https://kacyberpay.com/pay/2w96ana8em",
     USD: "https://kacyberpay.com/pay/xjuxk3a4kw",
   },
 } as const;
@@ -194,11 +196,13 @@ const BookingFormModal = ({ isOpen, onClose, formType }: BookingFormModalProps) 
 
   const needsPayment = !isGroup && !isConsultation;
 
-  const payCurrency: "UGX" | "KES" | "USD" = !localMarket
+  const payCurrency: "UGX" | "KES" | "TZS" | "USD" = !localMarket
     ? "UGX"
     : localMarket.currency === "KES"
       ? "KES"
-      : "USD";
+      : localMarket.currency === "TZS"
+        ? "TZS"
+        : "USD";
   const payUrl = KACYBER_LINKS[data.sessionFormat === "chat" ? "chat" : "video"][payCurrency];
 
   const headerTitle = isGroup
