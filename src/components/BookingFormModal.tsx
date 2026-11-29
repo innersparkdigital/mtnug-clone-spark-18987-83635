@@ -76,7 +76,20 @@ const REASON_OPTIONS = [
 const UGX_PER_USD = 3400;
 const usd = (ugx: number) => `$${Math.round(ugx / UGX_PER_USD)}`;
 
-const IOTEC_PAY_URL = "https://pay.iotec.io/p/innerspark";
+// KaCyber Pay links, one per session type and currency.
+// Uganda = UGX, Kenya = KES, everyone else (incl. Tanzania) = USD.
+const KACYBER_LINKS = {
+  video: {
+    UGX: "https://kacyberpay.com/pay/f72tuvdf8i",
+    KES: "https://kacyberpay.com/pay/ix6rauq9mg",
+    USD: "https://kacyberpay.com/pay/p29w5he59p",
+  },
+  chat: {
+    UGX: "https://kacyberpay.com/pay/x4wesym2xt",
+    KES: "https://kacyberpay.com/pay/d8eepjwtmp",
+    USD: "https://kacyberpay.com/pay/xjuxk3a4kw",
+  },
+} as const;
 const AIRTEL_NUMBER = "0740 616 404";
 
 type SessionFormat = "video" | "chat";
@@ -181,6 +194,13 @@ const BookingFormModal = ({ isOpen, onClose, formType }: BookingFormModalProps) 
 
   const needsPayment = !isGroup && !isConsultation;
 
+  const payCurrency: "UGX" | "KES" | "USD" = !localMarket
+    ? "UGX"
+    : localMarket.currency === "KES"
+      ? "KES"
+      : "USD";
+  const payUrl = KACYBER_LINKS[data.sessionFormat === "chat" ? "chat" : "video"][payCurrency];
+
   const headerTitle = isGroup
     ? "Join a Support Group"
     : isConsultation
@@ -234,7 +254,7 @@ const BookingFormModal = ({ isOpen, onClose, formType }: BookingFormModalProps) 
       `*Session format:* ${selectedFormat ? `${selectedFormat.title} — ${selectedFormat.detail}` : "—"}\n\n` +
       `*Pricing:* ${priceLabel}` +
       (needsPayment
-        ? `\n*Payment:* ${data.payMethod === "online" ? `Online (${IOTEC_PAY_URL})` : `Manual — Airtel Money ${AIRTEL_NUMBER}`}` +
+        ? `\n*Payment:* ${data.payMethod === "online" ? `Online (${payUrl})` : `Manual — Airtel Money ${AIRTEL_NUMBER}`}` +
           (data.txnId.trim() ? `\n*Transaction ID:* ${data.txnId.trim()}` : "")
         : "")
     );
@@ -523,7 +543,7 @@ const BookingFormModal = ({ isOpen, onClose, formType }: BookingFormModalProps) 
                 </div>
                 {data.payMethod === "online" && (
                   <a
-                    href={IOTEC_PAY_URL}
+                    href={payUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="block text-sm font-semibold text-primary underline"
