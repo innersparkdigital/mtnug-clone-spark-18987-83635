@@ -233,11 +233,11 @@ const ARTICLE_JOURNEYS = {
 // Keep the public read-only project details as fallbacks so blog prerendering
 // still runs on hosts that expose these values only to the browser bundle.
 const SUPABASE_URL =
-  process.env.VITE_SUPABASE_URL || "https://hnjpsvpudwwyzrrwzbpa.supabase.co";
+  process.env.VITE_SUPABASE_URL || "https://gidupdkorqavlsenpcxa.supabase.co";
 const SUPABASE_KEY =
   process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
   process.env.VITE_SUPABASE_ANON_KEY ||
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhuanBzdnB1ZHd3eXpycnd6YnBhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjIyMDgyODAsImV4cCI6MjA3Nzc4NDI4MH0.2s0TlAxFujnY2FMz0SDbzrjbsMCsgg1eCBHfUiiAGIQ";
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdpZHVwZGtvcnFhdmxzZW5wY3hhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU2MDk4MjYsImV4cCI6MjExMTE4NTgyNn0.ZaAWa6w2sEzR31HxOdGUvVcIsjNZqKq0gMdLuu25Xvo";
 
 const esc = (s) =>
   String(s ?? "")
