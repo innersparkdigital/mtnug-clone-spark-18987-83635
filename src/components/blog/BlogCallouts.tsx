@@ -49,8 +49,11 @@ export const CrisisCallout = ({ children }: { children?: ReactNode }) => (
             <Link to="/emergency-support" className="text-primary underline underline-offset-4 font-semibold">
               emergency support page
             </Link>{" "}
-            or go to Butabika National Referral Mental Hospital in Kampala. You deserve immediate help — you do not
-            have to wait for an appointment.
+            or go to Butabika National Referral Mental Hospital in Kampala. In Uganda you can call Butabika's toll-free
+            line on <a href="tel:0800211306" className="font-semibold underline underline-offset-4">0800 211 306</a> or
+            +256 414 504 375, or dial <a href="tel:999" className="font-semibold underline underline-offset-4">999</a> or{" "}
+            <a href="tel:112" className="font-semibold underline underline-offset-4">112</a> in an emergency. Children and survivors of abuse can
+            call Sauti 116. You deserve immediate help — you do not have to wait for an appointment.
           </>
         )}
       </span>
