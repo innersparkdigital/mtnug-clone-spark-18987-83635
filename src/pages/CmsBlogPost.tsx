@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import AppDownload from "@/components/AppDownload";
+import NewsletterForm from "@/components/NewsletterForm";
 import RelatedArticles from "@/components/RelatedArticles";
 import {
   BookHandoff,
@@ -172,6 +173,7 @@ const CmsBlogPost = () => {
                 <span className="flex items-center gap-1.5"><Calendar className="h-4 w-4" />{new Date(date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</span>
                 {post.read_time && <span className="flex items-center gap-1.5"><Clock className="h-4 w-4" />{post.read_time}</span>}
                 <span className="flex items-center gap-1.5"><UserCheck className="h-4 w-4" />By {post.author || "InnerSpark Africa"}</span>
+                <span className="flex items-center gap-1.5"><UserCheck className="h-4 w-4" />Reviewed by the InnerSpark Africa clinical team</span>
               </div>
             </div>
             <div className="relative">
@@ -214,7 +216,17 @@ const CmsBlogPost = () => {
           <FaqSection items={faqs.map((f) => ({ q: f.question, a: f.answer }))} />
 
 
-          <div className="mt-14 rounded-3xl bg-[#0F172A] text-white p-7 md:p-9">
+          <div className="mt-14 rounded-3xl border border-[#D9D0BF] bg-white p-7 md:p-9">
+            <h2 className="font-serif text-2xl font-semibold text-[#111827] mb-2">Not sure where you stand? Take a free check</h2>
+            <p className="text-[#374151] mb-5 leading-relaxed">
+              Our free Mind Check takes a few minutes and is private. It screens how you are doing. It does not diagnose, and it is not a replacement for speaking to a therapist.
+            </p>
+            <Link to="/mind-check" className="inline-flex items-center rounded-full bg-primary px-6 py-3 text-white font-semibold hover:opacity-90">
+              Take the free Mind Check
+            </Link>
+          </div>
+
+          <div className="mt-8 rounded-3xl bg-[#0F172A] text-white p-7 md:p-9">
             <h2 className="font-serif text-2xl md:text-3xl font-semibold mb-3">{journey?.cta || "Ready to talk to someone?"}</h2>
             <p className="text-white/80 mb-6 leading-relaxed">
               {journey?.body || "Video therapy with a licensed African therapist costs UGX 75,000 per session. Chat therapy costs UGX 30,000. Pay by Mobile Money or card."}
@@ -235,6 +247,7 @@ const CmsBlogPost = () => {
       <div className="bg-[#F7F3EA]">
         <RelatedArticles currentSlug={post.slug} />
       </div>
+      <NewsletterForm />
       <AppDownload />
       <Footer />
     </>
