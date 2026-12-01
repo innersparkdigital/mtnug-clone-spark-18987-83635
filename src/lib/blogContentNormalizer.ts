@@ -153,6 +153,11 @@ export interface NormalizeOptions {
 }
 
 export const normalizeBlogHtml = (input: string, opts: NormalizeOptions = {}): NormalizedBlog => {
+  // Posts in the new layout are already structured. Leave them exactly as written, because
+  // this clean-up would strip the layout markers (data-blog-v2, data-highlights, data-sources).
+  if (/data-blog-v2|data-highlights|data-sources/.test(String(input || ""))) {
+    return { html: String(input || "").trim(), faqs: [], changed: false };
+  }
   const source = applyCurrentTherapyPricing(removeLeakedTemplateCode(input)).trim();
   if (!source) return { html: "", faqs: [], changed: false };
 
