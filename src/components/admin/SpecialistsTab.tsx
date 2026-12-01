@@ -13,9 +13,10 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Switch } from "@/components/ui/switch";
-import { Loader2, Plus, Pencil, Trash2, Search, Upload, X } from "lucide-react";
+import { Loader2, Plus, Pencil, Trash2, Search, Upload, X, Share2 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { getSpecialistImage } from "@/lib/specialistImages";
+import TherapistShareDialog, { type ShareProfile } from "./TherapistShareDialog";
 
 const TYPES = ["Therapist", "Psychologist", "Psychiatrist", "Counsellor", "Coach", "Social Worker"];
 const SPECS = ["Anxiety","Depression","Burnout","Grief","Relationships","Addiction","Trauma","Workplace Stress","Adolescents","Family","Marriage","Couples","Children","Other"];
@@ -59,6 +60,27 @@ export default function SpecialistsTab() {
   const [saving, setSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState<Specialist | null>(null);
   const [previewPhoto, setPreviewPhoto] = useState<string | null>(null);
+  const [shareTarget, setShareTarget] = useState<ShareProfile | null>(null);
+  const [shareOpen, setShareOpen] = useState(false);
+
+  const openShare = (s: Specialist) => {
+    setShareTarget({
+      id: s.id,
+      name: s.name,
+      title: s.specialties?.length ? `${s.type}, ${s.specialties.slice(0, 2).join(" and ")}` : s.type,
+      photoUrl: getSpecialistImage(s.name, s.image_url),
+      experienceYears: s.experience_years,
+      specialties: s.specialties || [],
+      languages: s.languages || [],
+      sessionOptions: s.available_options || [],
+      country: s.country,
+      videoFee: s.price_per_hour,
+      profilePath: `/specialists/${s.id}`,
+      licensed: false,
+      reviewSpecialistId: s.id,
+    });
+    setShareOpen(true);
+  };
 
   const photoFilePreview = photoFile ? URL.createObjectURL(photoFile) : null;
   const fallbackPhoto = editing.name ? getSpecialistImage(editing.name, editing.image_url || null) : null;
@@ -222,6 +244,7 @@ export default function SpecialistsTab() {
                 <TableCell><Switch checked={s.is_active} onCheckedChange={() => toggleActive(s)} /></TableCell>
                 <TableCell className="text-right">
                   <div className="flex justify-end gap-1">
+                    <Button size="sm" variant="outline" className="gap-1" onClick={() => openShare(s)} title="Share profile on WhatsApp"><Share2 className="w-3 h-3" />Share</Button>
                     <Button size="sm" variant="ghost" onClick={() => openEdit(s)}><Pencil className="w-3 h-3" /></Button>
                     <Button size="sm" variant="ghost" onClick={() => setConfirmDelete(s)}><Trash2 className="w-3 h-3 text-red-600" /></Button>
                   </div>
@@ -331,6 +354,8 @@ export default function SpecialistsTab() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <TherapistShareDialog profile={shareTarget} open={shareOpen} onOpenChange={setShareOpen} />
 
       {previewPhoto && (
         <div
