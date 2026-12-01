@@ -47,3 +47,9 @@ project_id = "gidupdkorqavlsenpcxa"
     verify_jwt = true
   [functions.amani-chat]
     verify_jwt = false
+  [functions.kacyber-collect]
+    verify_jwt = false
+  [functions.kacyber-callback]
+    verify_jwt = false
+  [functions.kacyber-status]
+    verify_jwt = false
