@@ -36,6 +36,7 @@ interface Post {
   related_service_url?: string | null;
   schema_type?: string | null;
   last_updated_at?: string | null;
+  clinically_reviewed?: boolean | null;
 }
 
 const SITE = "https://www.innersparkafrica.com";
@@ -203,7 +204,9 @@ const CmsBlogPost = () => {
                 <span className="flex items-center gap-1.5"><Calendar className="h-4 w-4" />{new Date(date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</span>
                 {post.read_time && <span className="flex items-center gap-1.5"><Clock className="h-4 w-4" />{post.read_time}</span>}
                 <span className="flex items-center gap-1.5"><UserCheck className="h-4 w-4" />By {post.author || "InnerSpark Africa"}</span>
-                <span className="flex items-center gap-1.5"><UserCheck className="h-4 w-4" />Reviewed by the InnerSpark Africa clinical team</span>
+                {post.clinically_reviewed && (
+                  <span className="flex items-center gap-1.5"><UserCheck className="h-4 w-4" />Reviewed by the InnerSpark Africa clinical team</span>
+                )}
               </div>
             </div>
             <div className="relative">
@@ -272,8 +275,8 @@ const CmsBlogPost = () => {
             <section className="mb-10 rounded-2xl border border-[#D9D0BF] bg-white p-6 flex gap-4">
               <ShieldCheck className="h-6 w-6 text-primary shrink-0 mt-0.5" aria-hidden="true" />
               <div className="text-sm text-[#374151] leading-relaxed">
-                <p className="font-bold text-[#111827] mb-1">Reviewed by the Innerspark clinical team</p>
-                <p className="mb-1">Facts and figures in this article are checked against the sources listed above. This article is for information only. It is not a diagnosis or a replacement for professional care.</p>
+                <p className="font-bold text-[#111827] mb-1">{post.clinically_reviewed ? "Reviewed by the Innerspark clinical team" : "About this article"}</p>
+                <p className="mb-1">{post.clinically_reviewed ? "Facts and figures in this article are checked against the sources listed above. " : "Sources are listed above. "}This article is for information only. It is not a diagnosis or a replacement for professional care.</p>
                 <p className="mb-0">Published {new Date(date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })} · Last updated {new Date(modified).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</p>
               </div>
             </section>
