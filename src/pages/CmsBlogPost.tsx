@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, Link, Navigate } from "react-router-dom";
 import { Helmet } from "react-helmet";
-import { ArrowLeft, Calendar, Clock, Loader2, UserCheck } from "lucide-react";
+import { ArrowLeft, Calendar, Clock, Lightbulb, ListOrdered, Loader2, ShieldCheck, UserCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -40,6 +40,34 @@ interface Post {
 
 const SITE = "https://www.innersparkafrica.com";
 const DEFAULT_OG = `${SITE}/og-image.jpg`;
+
+const slugify = (s: string) =>
+  s.replace(/<[^>]+>/g, "").toLowerCase().replace(/&amp;/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+
+/**
+ * Research-style posts carry <div data-blog-v2></div>. They are authored as clean HTML:
+ * <section data-highlights>, plain <h2> sections, <section data-sources>. We lift the
+ * highlights and sources out so the page can style them, and build the contents list.
+ */
+const prepareV2 = (html: string) => {
+  let rest = html.replace("<div data-blog-v2></div>", "");
+  const take = (attr: string) => {
+    const m = rest.match(new RegExp(`<section[^>]*${attr}[^>]*>([\\s\\S]*?)</section>`, "i"));
+    if (!m) return "";
+    rest = rest.replace(m[0], "");
+    return m[1];
+  };
+  const highlights = take("data-highlights");
+  const sources = take("data-sources");
+  const toc: { id: string; text: string }[] = [];
+  rest = rest.replace(/<h2([^>]*)>([\s\S]*?)<\/h2>/gi, (_m, attrs: string, inner: string) => {
+    const text = inner.replace(/<[^>]+>/g, "").trim();
+    const id = slugify(text);
+    toc.push({ id, text });
+    return `<h2 id="${id}"${attrs}>${inner}</h2>`;
+  });
+  return { highlights, sources, toc, body: rest };
+};
 
 const CmsBlogPost = () => {
   const { slug } = useParams();
@@ -88,8 +116,10 @@ const CmsBlogPost = () => {
     ? (post.faqs as FaqItem[]).filter((f) => f?.question && f?.answer)
     : [];
   // Older posts were pasted in as flat text: give every post the house structure.
-  const structured = normalizeBlogHtml(post.content || "");
-  const body = structured.html || post.content || "";
+  const isV2 = /data-blog-v2/.test(post.content || "");
+  const v2 = isV2 ? prepareV2(post.content || "") : null;
+  const structured = isV2 ? { html: "", faqs: [] as FaqItem[], changed: false } : normalizeBlogHtml(post.content || "");
+  const body = v2 ? v2.body : structured.html || post.content || "";
   const journey = BLOG_JOURNEYS[post.slug];
   const faqs: FaqItem[] = [...storedFaqs];
   structured.faqs.forEach((f) => {
@@ -159,7 +189,7 @@ const CmsBlogPost = () => {
       <main className="bg-[#F7F3EA]">
         {/* Editorial hero shared by every CMS article. */}
         <header className="border-b border-[#D9D0BF]">
-          <div className="container mx-auto px-4 py-10 md:py-16 max-w-6xl grid lg:grid-cols-[1.05fr_0.95fr] gap-10 items-center">
+          <div className="container mx-auto px-4 py-8 md:py-12 max-w-6xl grid lg:grid-cols-[1.05fr_0.95fr] gap-8 items-center">
             <div>
               <Link to="/blog" className="inline-flex items-center text-primary font-semibold text-sm mb-7">
                 <ArrowLeft className="h-4 w-4 mr-2" /> Back to Blog
@@ -168,7 +198,7 @@ const CmsBlogPost = () => {
                 <span className="block text-xs font-bold uppercase tracking-[0.2em] text-primary mb-4">{post.category}</span>
               )}
               <h1 className="font-serif text-4xl md:text-6xl font-semibold text-[#111827] leading-[1.08] tracking-tight mb-6">{post.title}</h1>
-              <p className="text-lg md:text-xl text-[#4B5563] leading-relaxed mb-7">{description}</p>
+              <p className="text-lg md:text-xl text-[#4B5563] leading-relaxed mb-5">{description}</p>
               <div className="flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-[#4B5563]">
                 <span className="flex items-center gap-1.5"><Calendar className="h-4 w-4" />{new Date(date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</span>
                 {post.read_time && <span className="flex items-center gap-1.5"><Clock className="h-4 w-4" />{post.read_time}</span>}
@@ -190,24 +220,40 @@ const CmsBlogPost = () => {
           </div>
         </header>
 
-        <article className="container mx-auto px-4 py-14 max-w-3xl">
-          {journey && (
+        <article className="container mx-auto px-4 py-10 max-w-3xl">
+          {v2 && v2.highlights && (
+            <aside className="mb-6 rounded-2xl border border-[#D9D0BF] bg-white p-6">
+              <p className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-primary mb-3"><Lightbulb className="h-4 w-4" />Article highlights</p>
+              <div className="text-[#374151] [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:m-0 [&_li]:my-1.5 [&_li]:leading-relaxed" dangerouslySetInnerHTML={{ __html: v2.highlights }} />
+            </aside>
+          )}
+          {v2 && v2.toc.length > 2 && (
+            <nav aria-label="Table of contents" className="mb-8 rounded-2xl border border-[#D9D0BF] bg-white p-6">
+              <p className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-primary mb-3"><ListOrdered className="h-4 w-4" />Table of contents</p>
+              <ol className="list-decimal pl-5 space-y-1.5 text-[#374151]">
+                {v2.toc.map((t) => (
+                  <li key={t.id}><a href={`#${t.id}`} className="hover:text-primary hover:underline underline-offset-4">{t.text}</a></li>
+                ))}
+              </ol>
+            </nav>
+          )}
+          {!v2 && journey && (
             <aside className="mb-10 rounded-3xl border border-[#D9D0BF] bg-white p-6 md:p-8">
               <p className="text-xl leading-relaxed text-[#374151]">{journey.hook}</p>
             </aside>
           )}
-          {post.excerpt && (
+          {!v2 && post.excerpt && (
             <p className="text-xl text-foreground/80 leading-relaxed mb-6 font-light">{post.excerpt}</p>
           )}
 
           {/* Same "What you'll learn" box every InnerSpark article opens with */}
-          <WhatYouLearn>{post.meta_description || post.excerpt || post.title}</WhatYouLearn>
+          {!v2 && <WhatYouLearn>{post.meta_description || post.excerpt || post.title}</WhatYouLearn>}
 
           {/* Hand the reader over to booking before they scroll away */}
-          <BookHandoff />
+          {!v2 && <BookHandoff />}
 
           <div
-            className="blog-body prose prose-lg max-w-none text-[#1F2937] prose-headings:font-serif prose-headings:text-[#111827] prose-headings:tracking-tight prose-h2:border-t prose-h2:border-[#D9D0BF] prose-h2:pt-9 prose-p:leading-[1.85] prose-p:text-[#374151] prose-a:text-primary prose-a:font-semibold prose-img:rounded-2xl prose-strong:text-[#111827] prose-li:leading-relaxed prose-blockquote:border-primary prose-blockquote:bg-white prose-blockquote:rounded-r-xl prose-blockquote:py-2"
+            className="blog-body prose prose-lg max-w-none text-[#1F2937] prose-headings:font-serif prose-headings:text-[#111827] prose-headings:tracking-tight prose-h2:mt-10 prose-h2:mb-3 prose-h2:scroll-mt-24 prose-h3:mt-6 prose-h3:mb-2 prose-p:my-4 prose-p:leading-[1.75] prose-ul:my-4 prose-ol:my-4 prose-p:text-[#374151] prose-a:text-primary prose-a:font-semibold prose-img:rounded-2xl prose-strong:text-[#111827] prose-li:my-1 prose-li:leading-relaxed prose-blockquote:border-primary prose-blockquote:bg-white prose-blockquote:rounded-r-xl prose-blockquote:py-2"
             dangerouslySetInnerHTML={{ __html: body }}
           />
 
@@ -215,8 +261,26 @@ const CmsBlogPost = () => {
 
           <FaqSection items={faqs.map((f) => ({ q: f.question, a: f.answer }))} />
 
+          {v2 && v2.sources && (
+            <section className="mb-10">
+              <h2 className="font-serif text-2xl font-semibold text-[#111827] mb-3">Sources</h2>
+              <div className="text-sm text-[#4B5563] break-words [&_ol]:list-decimal [&_ol]:pl-5 [&_li]:my-1.5 [&_a]:text-primary [&_a]:underline" dangerouslySetInnerHTML={{ __html: v2.sources }} />
+            </section>
+          )}
 
-          <div className="mt-14 rounded-3xl border border-[#D9D0BF] bg-white p-7 md:p-9">
+          {v2 && (
+            <section className="mb-10 rounded-2xl border border-[#D9D0BF] bg-white p-6 flex gap-4">
+              <ShieldCheck className="h-6 w-6 text-primary shrink-0 mt-0.5" aria-hidden="true" />
+              <div className="text-sm text-[#374151] leading-relaxed">
+                <p className="font-bold text-[#111827] mb-1">Reviewed by the Innerspark clinical team</p>
+                <p className="mb-1">Facts and figures in this article are checked against the sources listed above. This article is for information only. It is not a diagnosis or a replacement for professional care.</p>
+                <p className="mb-0">Published {new Date(date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })} · Last updated {new Date(modified).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</p>
+              </div>
+            </section>
+          )}
+
+
+          <div className="mt-10 rounded-3xl border border-[#D9D0BF] bg-white p-7 md:p-9">
             <h2 className="font-serif text-2xl font-semibold text-[#111827] mb-2">Not sure where you stand? Take a free check</h2>
             <p className="text-[#374151] mb-5 leading-relaxed">
               Our free Mind Check takes a few minutes and is private. It screens how you are doing. It does not diagnose, and it is not a replacement for speaking to a therapist.
