@@ -143,7 +143,7 @@ const AddClientDialog = ({
       _email: form.email.trim() || null,
       _phone: form.phone.trim() || null,
       _presenting_concern: form.presenting_concern.trim() || null,
-      _country: form.country,
+      _country: form.country.trim() || "Uganda",
       _session_type: form.session_type || null,
       _duration_mins: form.duration_mins ? Number(form.duration_mins) : null,
       _last_session_date: form.last_session_date || null,
@@ -303,10 +303,16 @@ const AddClientDialog = ({
           <div><Label>Email</Label><Input type="email" value={form.email} onChange={(e) => set("email", e.target.value)} /></div>
           <div>
             <Label>Country</Label>
-            <Select value={form.country} onValueChange={(v) => set("country", v)}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
-              <SelectContent>{COUNTRIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
-            </Select>
+            <Input
+              list="client-country-options"
+              value={form.country}
+              onChange={(e) => set("country", e.target.value)}
+              placeholder="Type any country, or pick one"
+              autoComplete="off"
+            />
+            <datalist id="client-country-options">
+              {COUNTRIES.filter((c) => c !== "Other").map((c) => <option key={c} value={c} />)}
+            </datalist>
           </div>
           <div>
             <Label>Session type</Label>
