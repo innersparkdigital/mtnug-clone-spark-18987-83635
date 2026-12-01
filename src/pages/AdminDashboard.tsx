@@ -38,6 +38,7 @@ const SearchConsoleTab = lazy(() => import('@/components/admin/SearchConsoleTab'
 const BacklinksTab = lazy(() => import('@/components/admin/BacklinksTab'));
 const AdminOverviewTab = lazy(() => import('@/components/admin/AdminOverviewTab'));
 const AdminClientsTab = lazy(() => import('@/components/admin/AdminClientsTab'));
+const ClientTrackingTab = lazy(() => import('@/components/admin/ClientTrackingTab'));
 const AdminSessionLogsTab = lazy(() => import('@/components/admin/AdminSessionLogsTab'));
 const AdminEnquiriesTab = lazy(() => import('@/components/admin/AdminEnquiriesTab'));
 const AdminRevenueTab = lazy(() => import('@/components/admin/AdminRevenueTab'));
@@ -547,7 +548,18 @@ const AdminDashboard = () => {
           )}
           {isAdmin && (
             <TabsContent value="all-clients">
-              <Suspense fallback={<TabFallback />}><AdminClientsTab /></Suspense>
+              <Tabs defaultValue="client-list" className="space-y-4">
+                <TabsList>
+                  <TabsTrigger value="client-list">Client list</TabsTrigger>
+                  <TabsTrigger value="client-tracking">New vs returning</TabsTrigger>
+                </TabsList>
+                <TabsContent value="client-list">
+                  <Suspense fallback={<TabFallback />}><AdminClientsTab /></Suspense>
+                </TabsContent>
+                <TabsContent value="client-tracking">
+                  <Suspense fallback={<TabFallback />}><ClientTrackingTab /></Suspense>
+                </TabsContent>
+              </Tabs>
             </TabsContent>
           )}
           {isAdmin && (
