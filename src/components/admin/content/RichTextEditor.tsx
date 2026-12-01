@@ -96,9 +96,11 @@ interface Props {
   placeholder?: string;
   /** Auto-structure pasted text (headings, steps, bullets). On for blog bodies. */
   smartPaste?: boolean;
+  /** Called with FAQs found in pasted text, so they can go into the FAQ builder. */
+  onFaqsFound?: (faqs: { question: string; answer: string }[]) => void;
 }
 
-const RichTextEditor = ({ value, onChange, placeholder, smartPaste = true }: Props) => {
+const RichTextEditor = ({ value, onChange, placeholder, smartPaste = true, onFaqsFound }: Props) => {
   const editorRef = useRef<any>(null);
   const editor = useEditor({
     extensions: [
@@ -134,11 +136,16 @@ const RichTextEditor = ({ value, onChange, placeholder, smartPaste = true }: Pro
                 .join("")
             : "");
         if (!source) return false;
-        const { html: structured } = normalizeBlogHtml(source, { forEditor: true });
-        if (!structured) return false;
+        const { html: structured, faqs: pastedFaqs } = normalizeBlogHtml(source, { forEditor: true });
+        if (!structured && !pastedFaqs.length) return false;
         event.preventDefault();
-        editorRef.current?.chain().focus().insertContent(structured).run();
-        toast.success("Pasted text structured automatically");
+        if (structured) editorRef.current?.chain().focus().insertContent(structured).run();
+        if (pastedFaqs.length && onFaqsFound) {
+          onFaqsFound(pastedFaqs);
+          toast.success(`Pasted text structured. ${pastedFaqs.length} FAQ(s) moved to the FAQ builder below.`);
+        } else {
+          toast.success("Pasted text structured automatically");
+        }
         return true;
       },
     },
