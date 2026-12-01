@@ -45,6 +45,7 @@ interface BlogPost {
   schema_type: string | null;
   last_updated_at: string | null;
   redirect_from_slug: string | null;
+  clinically_reviewed: boolean | null;
 }
 
 const SERVICE_PAGES = [
@@ -62,12 +63,12 @@ const SERVICE_PAGES = [
 ];
 
 const empty: Partial<BlogPost> = {
-  slug: "", title: "", excerpt: "", content: "", category: "Mental Health",
-  hero_image_url: "", author: "InnerSpark Team", read_time: "5 min read",
+  slug: "", title: "", excerpt: "", content: BLOG_BODY_TEMPLATE, category: "Mental Health",
+  hero_image_url: "", author: "InnerSpark Africa Clinical Team", read_time: "8 min read",
   status: "draft", scheduled_for: null, meta_description: "", meta_keywords: "",
   meta_title: "", canonical_url: "", og_title: "", og_description: "", og_image_url: "",
   faqs: [], related_service_url: "/book-therapist", schema_type: "Article",
-  last_updated_at: null, redirect_from_slug: "",
+  last_updated_at: null, redirect_from_slug: "", clinically_reviewed: false,
 };
 
 const BlogsManager = () => {
@@ -148,7 +149,23 @@ const BlogsManager = () => {
   const addFaq = () => setForm({ ...form, faqs: [...faqList, { question: "", answer: "" }] });
   const removeFaq = (i: number) => setForm({ ...form, faqs: faqList.filter((_, idx) => idx !== i) });
 
-  const bodyWarnings = auditBlogBody(form.content || "", faqList.filter((f) => f.question?.trim() && f.answer?.trim()).length);
+  const bodyWarnings = auditBlogBody(
+    form.content || "",
+    faqList.filter((f) => f.question?.trim() && f.answer?.trim()).length,
+    { metaTitle: form.meta_title || "", metaDescription: form.meta_description || "" },
+  );
+
+  /** FAQs found in pasted text go into the FAQ builder instead of being lost. */
+  const addPastedFaqs = (found: FaqItem[]) => {
+    setForm((prev) => {
+      const current: FaqItem[] = Array.isArray(prev.faqs) ? prev.faqs : [];
+      const merged = [...current];
+      found.forEach((f) => {
+        if (!merged.some((e) => e.question.trim().toLowerCase() === f.question.trim().toLowerCase())) merged.push(f);
+      });
+      return { ...prev, faqs: merged };
+    });
+  };
 
   /** Re-structure a post that was pasted in as flat paragraphs. */
   const structurePost = () => {
@@ -184,8 +201,9 @@ const BlogsManager = () => {
       hero_image_url: form.hero_image_url || null, author: form.author || "InnerSpark Team",
       read_time: form.read_time || null, status,
       scheduled_for: form.scheduled_for || null,
-      published_at: status === "published" ? new Date().toISOString() : null,
-      created_by: user?.id,
+      // Keep the original publish date. Only set it the first time a post goes live.
+      published_at: status === "published" ? (form.published_at || new Date().toISOString()) : null,
+      created_by: form.id ? undefined : user?.id,
       meta_description: form.meta_description?.trim() || null,
       meta_keywords: form.meta_keywords?.trim() || null,
       meta_title: form.meta_title?.trim() || null,
@@ -196,7 +214,9 @@ const BlogsManager = () => {
       faqs: faqList.filter((f) => f.question.trim() && f.answer.trim()),
       related_service_url: form.related_service_url?.trim() || null,
       schema_type: form.schema_type || "Article",
-      last_updated_at: form.last_updated_at || new Date().toISOString(),
+      // Editing an existing post always refreshes the updated date. New posts may set their own.
+      last_updated_at: form.id ? new Date().toISOString() : (form.last_updated_at || new Date().toISOString()),
+      clinically_reviewed: !!form.clinically_reviewed,
       redirect_from_slug: form.redirect_from_slug?.trim() || null,
     };
     const { error } = form.id
@@ -459,7 +479,8 @@ const BlogsManager = () => {
               <RichTextEditor
                 value={form.content || ""}
                 onChange={(html) => setForm({ ...form, content: html })}
-                placeholder="Paste or write your blog post — pasted text is structured automatically."
+                placeholder="Paste or write your blog post. Pasted text is structured automatically, and any FAQ section moves to the FAQ builder."
+                onFaqsFound={addPastedFaqs}
               />
               {bodyWarnings.length > 0 && (
                 <ul className="mt-2 space-y-1 text-[12px] text-amber-700 dark:text-amber-500">
@@ -481,6 +502,19 @@ const BlogsManager = () => {
                     <SelectItem value="published">Published</SelectItem>
                   </SelectContent>
                 </Select>
+              </div>
+              <div className="col-span-2 flex items-start gap-2 rounded-md border bg-muted/30 p-3">
+                <input
+                  id="clinically-reviewed"
+                  type="checkbox"
+                  className="mt-1"
+                  checked={!!form.clinically_reviewed}
+                  onChange={(e) => setForm({ ...form, clinically_reviewed: e.target.checked })}
+                />
+                <label htmlFor="clinically-reviewed" className="text-sm">
+                  <span className="font-medium">Clinically reviewed</span>
+                  <span className="block text-[12px] text-muted-foreground">Tick only after a clinician has read this post. Only then does the page say it was reviewed by the clinical team.</span>
+                </label>
               </div>
               {form.status === "scheduled" && (
                 <div><Label>Schedule for</Label><Input type="datetime-local" value={form.scheduled_for?.slice(0, 16) || ""} onChange={(e) => setForm({ ...form, scheduled_for: e.target.value ? new Date(e.target.value).toISOString() : null })} /></div>
