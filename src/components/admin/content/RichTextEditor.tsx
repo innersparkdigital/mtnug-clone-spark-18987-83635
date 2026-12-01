@@ -34,6 +34,52 @@ const BlogBox = Node.create({
     return ["div", mergeAttributes(HTMLAttributes), 0];
   },
 });
+
+/**
+ * New post layout markers. Without these, the editor silently deletes them when a post is
+ * opened and saved, and the post falls back to the old layout.
+ *  - <div data-blog-v2></div>        switches the new layout on
+ *  - <section data-highlights>      becomes the "Article highlights" box
+ *  - <section data-sources>         becomes the "Sources" list
+ */
+const BlogV2Marker = Node.create({
+  name: "blogV2Marker",
+  group: "block",
+  atom: true,
+  selectable: true,
+  parseHTML() {
+    return [{ tag: "div[data-blog-v2]" }];
+  },
+  renderHTML() {
+    return ["div", { "data-blog-v2": "" }];
+  },
+});
+
+const BlogHighlights = Node.create({
+  name: "blogHighlights",
+  group: "block",
+  content: "block+",
+  defining: true,
+  parseHTML() {
+    return [{ tag: "section[data-highlights]" }];
+  },
+  renderHTML() {
+    return ["section", { "data-highlights": "" }, 0];
+  },
+});
+
+const BlogSources = Node.create({
+  name: "blogSources",
+  group: "block",
+  content: "block+",
+  defining: true,
+  parseHTML() {
+    return [{ tag: "section[data-sources]" }];
+  },
+  renderHTML() {
+    return ["section", { "data-sources": "" }, 0];
+  },
+});
 import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -61,6 +107,9 @@ const RichTextEditor = ({ value, onChange, placeholder, smartPaste = true }: Pro
       Image,
       Placeholder.configure({ placeholder: placeholder || "Start writing..." }),
       BlogBox,
+      BlogV2Marker,
+      BlogHighlights,
+      BlogSources,
     ],
     content: value || "",
     editorProps: {
