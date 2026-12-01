@@ -353,10 +353,10 @@ const App = () => (
                 />
                 <Route path="/blog" element={<Blog />} />
                 {/* Dead high-intent URLs that Google still ranks — send people to real money pages */}
-                <Route path="/blog/find-therapist-kampala" element={<Navigate to="/therapy-in-kampala" replace />} />
-                <Route path="/blog/therapy-cost-uganda" element={<Navigate to="/therapy-in-uganda" replace />} />
                 <Route path="/blog/how-much-does-therapy-cost-in-uganda-price-guide" element={<Navigate to="/therapy-in-uganda" replace />} />
                 {/* Merged posts: old addresses go to the post that kept the content */}
+                <Route path="/blog/find-a-therapist-in-uganda" element={<Navigate to="/blog/find-therapist-kampala" replace />} />
+                <Route path="/blog/cost-of-therapy-in-kampala-2026" element={<Navigate to="/blog/therapy-cost-uganda" replace />} />
                 <Route path="/blog/burnout-kampala-professionals" element={<Navigate to="/blog/workplace-burnout-uganda" replace />} />
                 <Route path="/blog/men-therapy-uganda" element={<Navigate to="/blog/why-more-ugandan-men-are-quietly-seeking-therapy-online" replace />} />
                 <Route path="/wellbeing-check" element={<WellbeingCheck />} />
