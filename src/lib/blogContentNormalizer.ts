@@ -312,20 +312,40 @@ export const normalizeBlogHtml = (input: string, opts: NormalizeOptions = {}): N
 };
 
 /** Quality checks shown before publishing. Warnings only, never blocking. */
-export const auditBlogBody = (html: string, faqCount: number): string[] => {
+export const auditBlogBody = (
+  html: string,
+  faqCount: number,
+  meta: { metaTitle?: string; metaDescription?: string } = {},
+): string[] => {
   const warnings: string[] = [];
   const doc = new DOMParser().parseFromString(`<div id="r">${html || ""}</div>`, "text/html");
   const root = doc.getElementById("r");
   const text = cleanText(root?.textContent || "");
+  const words = text ? text.split(/\s+/).length : 0;
   const headings = root?.querySelectorAll("h2, h3").length || 0;
   const firstPart = html.slice(0, Math.max(900, Math.floor(html.length * 0.3)));
+  const isV2 = /data-blog-v2/.test(html || "");
 
-  if (text.split(/\s+/).length < 400) warnings.push("The post is short — aim for 800+ words for search visibility.");
-  if (headings < 2) warnings.push("Add at least two section headings so the post is scannable.");
-  if (!/\/book-therapist|\/online-therapy|\/mind-check/.test(firstPart))
-    warnings.push("No booking link near the top — add one in the first two paragraphs.");
+  if (isV2) {
+    // New layout: the page adds the booking box itself, so check the parts we depend on.
+    if (!/data-highlights/.test(html)) warnings.push("No highlights box. Add the Article highlights section at the top.");
+    if (!/data-sources/.test(html)) warnings.push("No Sources list. Add the sources for every fact and figure.");
+    if (words < 1000) warnings.push(`The post is ${words} words. Aim for 1,200 to 2,000.`);
+    if (headings < 4) warnings.push("Add more question-style section headings (at least four).");
+    if (!/href="\/blog\//.test(html)) warnings.push("Link to at least three related posts.");
+    if (/(?:suicid|self-harm|trauma|abuse|overdose)/i.test(text)) warnings.push("This post covers a sensitive topic. A clinician must read it before you tick Clinically reviewed.");
+  } else {
+    if (words < 400) warnings.push("The post is short — aim for 800+ words for search visibility.");
+    if (headings < 2) warnings.push("Add at least two section headings so the post is scannable.");
+    if (!/\/book-therapist|\/online-therapy|\/mind-check/.test(firstPart))
+      warnings.push("No booking link near the top — add one in the first two paragraphs.");
+    warnings.push("This post uses the old layout. Use Insert standard structure to switch to the new one.");
+  }
   if (faqCount < 2) warnings.push("Add at least two FAQs so Google can show rich results.");
+  if ((meta.metaTitle || "").length > 60) warnings.push(`Meta title is ${(meta.metaTitle || "").length} characters. Google cuts it off after about 60.`);
+  if ((meta.metaDescription || "").length > 160) warnings.push(`Meta description is ${(meta.metaDescription || "").length} characters. Keep it to 160.`);
   if (/\.map\s*\(|const\s+Icon\s*=|\{[A-Za-z_$][\w$]*\.(?:name|description|icon|letter|body)\}|\{(?:title|desc)\}/.test(text))
     warnings.push("Template code is visible in the article body — remove it before publishing.");
+  if (/''/.test(text)) warnings.push("Doubled apostrophes found. Replace '' with a single '.");
   return warnings;
 };
