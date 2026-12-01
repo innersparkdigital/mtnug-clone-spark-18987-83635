@@ -13,8 +13,9 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Switch } from "@/components/ui/switch";
-import { Loader2, Plus, Star, Pencil, Pause, Trash2, Search, Upload, X } from "lucide-react";
+import { Loader2, Plus, Star, Pencil, Pause, Trash2, Search, Upload, X, Share2 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
+import TherapistShareDialog, { type ShareProfile } from "./TherapistShareDialog";
 
 const SPECS = ["Anxiety","Depression","Burnout","Grief","Relationships","Addiction","Trauma","Workplace Stress","Adolescents","Family","Other"];
 const LANGS = ["English","Luganda","Kiswahili","French","Other"];
@@ -65,6 +66,26 @@ export default function TherapistsTab() {
   const [suspendReason, setSuspendReason] = useState("");
   const [suspendDate, setSuspendDate] = useState("");
   const [previewPhoto, setPreviewPhoto] = useState<string | null>(null);
+  const [shareTarget, setShareTarget] = useState<ShareProfile | null>(null);
+  const [shareOpen, setShareOpen] = useState(false);
+
+  const openShare = (t: Therapist) => {
+    setShareTarget({
+      id: t.id,
+      name: t.full_name,
+      title: t.qualification || (t.specialisations?.length ? `Therapist, ${t.specialisations.slice(0, 2).join(" and ")}` : "Therapist"),
+      photoUrl: t.photo_url,
+      experienceYears: t.years_experience,
+      specialties: t.specialisations || [],
+      languages: t.languages || [],
+      sessionOptions: t.session_types || [],
+      country: null,
+      videoFee: null,
+      profilePath: "/book-therapist",
+      licensed: t.license_status === "verified",
+    });
+    setShareOpen(true);
+  };
 
   const photoFilePreview = photoFile ? URL.createObjectURL(photoFile) : null;
   const currentPhoto = photoFilePreview || editing.photo_url || null;
@@ -242,6 +263,7 @@ export default function TherapistsTab() {
                 <TableCell className="text-xs text-muted-foreground">{new Date(t.created_at).toLocaleDateString()}</TableCell>
                 <TableCell className="text-right">
                   <div className="flex justify-end gap-1">
+                    <Button size="sm" variant="outline" className="gap-1" onClick={() => openShare(t)} title="Share profile on WhatsApp"><Share2 className="w-3 h-3" />Share</Button>
                     <Button size="sm" variant="ghost" onClick={() => openEdit(t)}><Pencil className="w-3 h-3" /></Button>
                     <Button size="sm" variant="ghost" onClick={() => setConfirmSuspend(t)}><Pause className="w-3 h-3" /></Button>
                     <Button size="sm" variant="ghost" onClick={() => setConfirmRemove(t)}><Trash2 className="w-3 h-3 text-red-600" /></Button>
@@ -368,6 +390,8 @@ export default function TherapistsTab() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <TherapistShareDialog profile={shareTarget} open={shareOpen} onOpenChange={setShareOpen} />
 
       {previewPhoto && (
         <div
