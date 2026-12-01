@@ -50,7 +50,7 @@ const slugify = (s: string) =>
  * highlights and sources out so the page can style them, and build the contents list.
  */
 const prepareV2 = (html: string) => {
-  let rest = html.replace("<div data-blog-v2></div>", "");
+  let rest = html.replace(/<div data-blog-v2[^>]*><\/div>/i, "");
   const take = (attr: string) => {
     const m = rest.match(new RegExp(`<section[^>]*${attr}[^>]*>([\\s\\S]*?)</section>`, "i"));
     if (!m) return "";
