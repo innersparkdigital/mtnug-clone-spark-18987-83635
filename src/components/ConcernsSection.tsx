@@ -1,4 +1,4 @@
-import { Heart, Brain, Frown, AlertTriangle, CloudRain, Wind, Flame, Users } from "lucide-react";
+import { Heart, Brain, Frown, AlertTriangle, CloudRain, Wind, Flame, Cigarette } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import ScrollReveal, { StaggerContainer, StaggerItem } from "@/components/ScrollReveal";
 import { useBookingFlow } from "@/hooks/useBookingFlow";
@@ -56,11 +56,11 @@ const concerns = [
     seoDesc: "Stress management therapy and coping strategies for work stress, burnout, and chronic stress with qualified professionals.",
   },
   {
-    icon: Users,
-    title: "Relationship Problems",
-    desc: "Facing issues in your relationship? Feeling stuck or frustrated? Reach out to experts who help you navigate and resolve conflicts.",
-    seoName: "Relationship Therapy",
-    seoDesc: "Relationship therapy and couples counselling for conflict resolution, communication improvement, and emotional reconnection.",
+    icon: Cigarette,
+    title: "Addictions",
+    desc: "Drinking, gambling, scrolling or substances taking over? Work with professionals who help you understand the pull, build control, and recover without judgement.",
+    seoName: "Addiction Treatment",
+    seoDesc: "Professional addiction treatment and recovery support for alcohol, substances, gambling, gaming and internet addiction with licensed therapists.",
   },
 ];
 
@@ -96,7 +96,7 @@ const faqJsonLd = {
       "name": "What mental health concerns can Innerspark Africa help with?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Innerspark Africa provides professional therapy for marriage issues, loneliness, trauma, overthinking, sadness, anxiety, stress, and relationship problems. Our licensed therapists offer online sessions via video, voice, and chat.",
+        "text": "Innerspark Africa provides professional therapy for marriage issues, loneliness, trauma, overthinking, sadness, anxiety, stress, and addictions. Our licensed therapists offer online sessions via video, voice, and chat.",
       },
     },
     {
@@ -158,7 +158,7 @@ const ConcernsSection = () => {
               Online Therapy For Almost Every Concern
             </h2>
             <p className="text-center text-muted-foreground mb-12 max-w-2xl mx-auto">
-              Professional online therapy for anxiety, depression, trauma, stress, relationship issues, and more — from licensed therapists across Africa.
+              Professional online therapy for anxiety, depression, trauma, stress, addictions, and more — from licensed therapists across Africa.
             </p>
           </ScrollReveal>
 
