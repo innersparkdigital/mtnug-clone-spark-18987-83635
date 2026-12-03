@@ -459,3 +459,18 @@ All colors MUST be HSL.
   --primary-foreground: 0 0% 100%;
   --ring: 193 38% 47%;
 }
+
+/* Fruitful-style section system (How it works, Concerns, Why InnerSpark, Built for Africa) */
+@layer components {
+  .fr-section { @apply relative py-20 md:py-28 overflow-hidden; background: hsl(var(--secondary)); }
+  .fr-section-alt { @apply relative py-20 md:py-28 overflow-hidden; background: hsl(var(--background)); }
+  .fr-eyebrow { @apply inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.08em] mb-5; background: hsl(var(--primary) / 0.1); color: hsl(var(--primary)); }
+  .fr-title { @apply font-serif font-bold text-foreground tracking-tight leading-[1.05] text-4xl md:text-6xl; }
+  .fr-lead { @apply text-base md:text-lg text-muted-foreground leading-relaxed; }
+  .fr-card { @apply relative rounded-[2rem] p-7 md:p-8 h-full flex flex-col border border-border bg-card transition-all duration-300 ease-out; box-shadow: 0 1px 2px hsl(var(--foreground) / 0.04); }
+  .fr-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-primary); border-color: hsl(var(--primary) / 0.35); }
+  .fr-icon { @apply w-14 h-14 rounded-2xl flex items-center justify-center mb-6 transition-transform duration-300; background: hsl(var(--primary) / 0.1); color: hsl(var(--primary)); }
+  .fr-card:hover .fr-icon { transform: rotate(-6deg) scale(1.08); background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
+  .fr-num { @apply font-serif font-bold leading-none text-6xl md:text-8xl; color: hsl(var(--primary) / 0.15); }
+  .fr-blob { @apply absolute rounded-full blur-3xl pointer-events-none; background: hsl(var(--primary) / 0.12); }
+}

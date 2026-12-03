@@ -151,13 +151,14 @@ const ConcernsSection = () => {
         formType="book"
       />
 
-      <section className="py-16 md:py-24 bg-muted" aria-label="Mental health concerns we treat">
+      <section className="fr-section" aria-label="Mental health concerns we treat">
         <div className="container mx-auto px-4">
           <ScrollReveal>
-            <h2 className="text-3xl md:text-4xl font-bold text-center mb-4 text-foreground">
+            <div className="text-center"><span className="fr-eyebrow">What we help with</span></div>
+            <h2 className="fr-title text-center mb-5">
               Online Therapy For Almost Every Concern
             </h2>
-            <p className="text-center text-muted-foreground mb-12 max-w-2xl mx-auto">
+            <p className="fr-lead text-center mb-14 max-w-2xl mx-auto">
               Professional online therapy for anxiety, depression, trauma, stress, addictions, and more — from licensed therapists across Africa.
             </p>
           </ScrollReveal>
@@ -165,11 +166,11 @@ const ConcernsSection = () => {
           <StaggerContainer className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {concerns.map((item) => (
               <StaggerItem key={item.title}>
-                <article className="bg-card rounded-2xl p-6 h-full flex flex-col shadow-sm hover:shadow-md transition-shadow border border-border">
-                  <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mb-4">
-                    <item.icon className="w-6 h-6 text-primary" aria-hidden="true" />
+                <article className="fr-card">
+                  <div className="fr-icon">
+                    <item.icon className="w-6 h-6" aria-hidden="true" />
                   </div>
-                  <h3 className="text-lg font-semibold text-foreground mb-2">
+                  <h3 className="font-serif text-2xl font-semibold text-foreground mb-2">
                     {item.title}
                   </h3>
                   <p className="text-muted-foreground text-sm leading-relaxed flex-1">
@@ -182,7 +183,7 @@ const ConcernsSection = () => {
 
           <ScrollReveal delay={0.3}>
             <div className="text-center mt-10">
-              <Button size="lg" onClick={startBooking}>
+              <Button size="lg" className="rounded-full px-10" onClick={startBooking}>
                 Get Help
               </Button>
             </div>

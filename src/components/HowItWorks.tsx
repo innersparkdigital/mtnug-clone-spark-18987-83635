@@ -168,10 +168,7 @@ const HowItWorks = () => {
   return (
     <section 
       ref={sectionRef}
-      className="min-h-screen flex flex-col justify-center overflow-hidden relative"
-      style={{
-        background: 'linear-gradient(135deg, hsl(210 40% 92%) 0%, hsl(210 30% 88%) 50%, hsl(210 25% 90%) 100%)'
-      }}
+      className="min-h-screen flex flex-col justify-center overflow-hidden relative bg-secondary"
       onMouseEnter={() => setIsAutoPlaying(false)}
       onMouseLeave={() => setIsAutoPlaying(true)}
     >
@@ -184,7 +181,7 @@ const HowItWorks = () => {
         style={{ y: smoothDecorY, scale: smoothDecorScale }}
         className="absolute bottom-1/4 right-10 w-56 h-56 rounded-full bg-accent/10 blur-3xl"
       />
-      <div className="container mx-auto px-6 md:px-12 lg:px-20 flex-1 flex items-center">
+      <div className="container mx-auto px-6 md:px-12 lg:px-20 flex-1 flex items-center"><div className="w-full rounded-[2.5rem] bg-card border border-border shadow-[var(--shadow-primary)] px-6 md:px-12 my-10">
         <div className="grid lg:grid-cols-2 gap-8 lg:gap-16 items-center w-full py-12 lg:py-0">
           
           {/* Left Content */}
@@ -203,7 +200,7 @@ const HowItWorks = () => {
                 </h2>
                 
                 {/* How it works label */}
-                <p className="text-sm font-semibold text-primary uppercase tracking-wider mb-4">How it works</p>
+                <span className="fr-eyebrow">How it works · {currentTab.label}</span>
 
                 {/* Steps */}
                 <div className="space-y-4 mb-8">
@@ -310,6 +307,7 @@ const HowItWorks = () => {
         </div>
       </div>
 
+      </div>
       {/* Navigation Arrows */}
       <button 
         onClick={goToPrevious}

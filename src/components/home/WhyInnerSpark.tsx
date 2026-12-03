@@ -1,5 +1,5 @@
 import { Globe, Languages, Smartphone, ClipboardCheck, Heart } from "lucide-react";
-import ScrollReveal from "@/components/ScrollReveal";
+import { FrRise, FrParallaxBlob } from "@/components/fruitful/FrMotion";
 
 const reasons = [
   { icon: Globe, title: "Africa-first therapists", desc: "Licensed professionals trained in African contexts and cultural realities." },
@@ -10,23 +10,22 @@ const reasons = [
 ];
 
 const WhyInnerSpark = () => (
-  <section className="py-20 bg-muted">
-    <div className="container mx-auto px-4">
-      <ScrollReveal>
-        <div className="max-w-2xl mx-auto text-center mb-12">
-          <p className="text-xs font-semibold tracking-[0.06em] uppercase text-primary mb-3">Why InnerSpark</p>
-          <h2 className="text-3xl md:text-5xl font-display font-bold text-foreground mb-4">Built for Africa, by Africans</h2>
-          <p className="text-muted-foreground leading-relaxed">We're not a global app translated into Swahili. We're a homegrown platform built around how Africans actually live, pay and heal.</p>
-        </div>
-      </ScrollReveal>
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
-        {reasons.map((r) => (
-          <div key={r.title} className="bg-background border border-border rounded-2xl p-6 hover:shadow-md transition-shadow">
-            <div className="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center mb-4">
-              <r.icon className="w-5 h-5 text-primary" />
+  <section className="fr-section">
+    <FrParallaxBlob className="w-80 h-80 -right-24 top-10" />
+    <div className="container mx-auto px-4 relative">
+      <FrRise className="max-w-3xl mb-14">
+        <span className="fr-eyebrow">Why InnerSpark</span>
+        <h2 className="fr-title mb-5">Built for Africa, by Africans</h2>
+        <p className="fr-lead">We're not a global app translated into Swahili. We're a homegrown platform built around how Africans actually live, pay and heal.</p>
+      </FrRise>
+      <div className="grid md:grid-cols-2 lg:grid-cols-6 gap-6">
+        {reasons.map((r, i) => (
+          <div key={r.title} className={i < 2 ? "lg:col-span-3" : "lg:col-span-2"}>
+            <div className={`fr-card ${i === 0 ? "bg-primary text-primary-foreground border-primary [&_p]:text-primary-foreground/80 [&_h3]:text-primary-foreground [&_.fr-icon]:bg-primary-foreground/15 [&_.fr-icon]:text-primary-foreground" : ""}`}>
+              <div className="fr-icon"><r.icon className="w-6 h-6" /></div>
+              <h3 className="font-serif font-semibold text-2xl text-foreground mb-2">{r.title}</h3>
+              <p className="text-muted-foreground leading-relaxed">{r.desc}</p>
             </div>
-            <h3 className="font-display font-semibold text-lg text-foreground mb-2">{r.title}</h3>
-            <p className="text-sm text-muted-foreground leading-relaxed">{r.desc}</p>
           </div>
         ))}
       </div>

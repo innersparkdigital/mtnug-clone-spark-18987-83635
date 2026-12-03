@@ -1,5 +1,5 @@
 import { Smartphone, MessageCircle, Wifi, Languages, Users } from "lucide-react";
-import ScrollReveal from "@/components/ScrollReveal";
+import { FrRise } from "@/components/fruitful/FrMotion";
 
 const features = [
   { icon: Smartphone, title: "Mobile Money", desc: "Pay seamlessly with MTN MoMo & Airtel Money." },
@@ -10,23 +10,21 @@ const features = [
 ];
 
 const BuiltForAfrica = () => (
-  <section className="py-20 bg-background">
+  <section className="fr-section-alt">
     <div className="container mx-auto px-4">
-      <ScrollReveal>
-        <div className="max-w-2xl mx-auto text-center mb-12">
-          <p className="text-xs font-semibold tracking-[0.06em] uppercase text-green-wellness mb-3">Built for Africa</p>
-          <h2 className="text-3xl md:text-4xl font-display font-bold text-foreground mb-4">Designed around how Africans actually live</h2>
-          <p className="text-muted-foreground">From Mobile Money to WhatsApp, every detail is built for the realities of Uganda, Kenya, Tanzania and beyond.</p>
-        </div>
-      </ScrollReveal>
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-4 max-w-5xl mx-auto">
-        {features.map((f) => (
-          <div key={f.title} className="text-center p-5 rounded-2xl bg-muted border border-border">
-            <div className="w-12 h-12 mx-auto rounded-full bg-green-wellness/10 flex items-center justify-center mb-3">
-              <f.icon className="w-5 h-5 text-green-wellness" />
+      <FrRise className="max-w-3xl mx-auto text-center mb-14">
+        <span className="fr-eyebrow">Built for Africa</span>
+        <h2 className="fr-title mb-5">Designed around how Africans actually live</h2>
+        <p className="fr-lead">From Mobile Money to WhatsApp, every detail is built for the realities of Uganda, Kenya, Tanzania and beyond.</p>
+      </FrRise>
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-4 md:gap-6">
+        {features.map((f, i) => (
+          <div key={f.title} className={i === 4 ? "col-span-2 md:col-span-1" : ""}>
+            <div className="fr-card items-center text-center !p-6">
+              <div className="fr-icon !rounded-full"><f.icon className="w-6 h-6" /></div>
+              <h3 className="font-semibold text-foreground mb-1">{f.title}</h3>
+              <p className="text-sm text-muted-foreground leading-snug">{f.desc}</p>
             </div>
-            <h3 className="text-sm font-semibold text-foreground mb-1">{f.title}</h3>
-            <p className="text-xs text-muted-foreground leading-snug">{f.desc}</p>
           </div>
         ))}
       </div>
