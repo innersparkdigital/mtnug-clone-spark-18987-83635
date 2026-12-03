@@ -10,6 +10,8 @@ import traumaImg from "@/assets/concerns/concern-trauma.jpg.asset.json";
 import overthinkingImg from "@/assets/concerns/concern-overthinking.jpg.asset.json";
 import sadnessImg from "@/assets/concerns/concern-sadness.jpg.asset.json";
 import anxietyImg from "@/assets/concerns/concern-anxiety.jpg.asset.json";
+import stressImg from "@/assets/concerns/concern-stress.jpg.asset.json";
+import addictionImg from "@/assets/concerns/concern-addiction.jpg.asset.json";
 
 const concerns = [
   {
@@ -72,6 +74,8 @@ const concerns = [
     desc: "Is stress hindering you from fully enjoying life? Reconnect with top industry professionals and reclaim the joys of life today.",
     seoName: "Stress Management Therapy",
     seoDesc: "Stress management therapy and coping strategies for work stress, burnout, and chronic stress with qualified professionals.",
+    image: stressImg.url,
+    alt: "A woman at a desk covered in paperwork, hand on her forehead, feeling overwhelmed",
   },
   {
     icon: Cigarette,
@@ -79,6 +83,8 @@ const concerns = [
     desc: "Drinking, gambling, scrolling or substances taking over? Work with professionals who help you understand the pull, build control, and recover without judgement.",
     seoName: "Addiction Treatment",
     seoDesc: "Professional addiction treatment and recovery support for alcohol, substances, gambling, gaming and internet addiction with licensed therapists.",
+    image: addictionImg.url,
+    alt: "A man sitting alone at a bar with a drink in front of him, looking down",
   },
 ];
 
