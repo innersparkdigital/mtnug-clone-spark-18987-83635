@@ -23,6 +23,23 @@ const therapists: Card[] = [
   { name: "Nassuuna Margret", title: "Counsellor", image: nassuunaMargret, id: "fde2986e-81fe-4ed8-b56d-df4c8f542011", tags: ["Addiction", "Mood"], quote: "Recovery starts with a safe place to be honest." },
 ];
 
+// Draft booking quotes per therapist, written from each profile's specialties (pending therapist approval).
+const QUOTES: Record<string, string> = {
+  "Mubiru Rashid": "Relapse isn't failure. Let's build a recovery plan that lasts.",
+  "Winnie Anzazi Jira": "What happened to you is not your fault. You deserve to feel safe again.",
+  "Leonard Ogugu": "Burnt out at work? Let's protect your peace without losing your career.",
+  "Leah Wanjiru Muiruri": "You are worth more than you believe. Let's grow your confidence together.",
+  "Boingotlo Moremi": "Lost trust or constant arguments? Let's rebuild how you talk and connect.",
+  "Florence Winfred Nakaweesa": "I help children and teens cope with school, friends and big feelings.",
+  "Nabulya Immaculate": "Breaking free from substances is possible, with the right support beside you.",
+  "Enock Nyaanga Omwanza": "Every day sober counts. Let's plan your recovery step by step.",
+  "Abio Mary Evelyn": "A caring space for children, families and anyone living with HIV.",
+  "Kekiconco Jannet": "Change the thoughts that keep you stuck, and feel lighter again.",
+  "Nampiima Barbara Mugambe": "Anxiety and past pain don't have to control your days anymore.",
+  "Mirembe Norah": "Before or after 'I do', I help couples truly hear each other.",
+  "Phionah Nakakawa": "Worry and low mood are treatable. Let's take the first step together.",
+};
+
 const firstName = (name: string) =>
   ["Atwiine Priscilla", "Atibuni Simon", "Nassuuna Margret"].includes(name) ? name.split(" ")[1] : name.split(" ")[0];
 
@@ -45,6 +62,7 @@ const TherapistShowcase = () => {
             name: d.name,
             title: d.type ? d.type.charAt(0).toUpperCase() + d.type.slice(1) : "Therapist",
             image: getSpecialistImage(d.name, d.image_url) as string,
+            quote: QUOTES[d.name.replace(/\s+/g, " ").trim()],
             tags: (d.specialties ?? []).slice(0, 2).map((x: string) => x.split(/[,(&]/)[0].trim()),
           }));
         setCards([...therapists.filter((t) => data.some((d) => d.id === t.id)), ...rest]);
