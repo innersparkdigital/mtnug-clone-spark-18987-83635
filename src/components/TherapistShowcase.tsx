@@ -1,6 +1,9 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { getSpecialistImage } from "@/lib/specialistImages";
 
 // Import specialist images
 import { specialistPath } from "@/lib/specialistSlug";
@@ -10,7 +13,9 @@ import atwiiinePriscilla from "@/assets/specialists/atwiine-priscilla.jpg";
 import estherMurungi from "@/assets/specialists/esther-murungi.webp";
 import atibunSimon from "@/assets/specialists/atibuni-simon.jpg";
 
-const therapists = [
+type Card = { id: string; name: string; title: string; image: string; tags: string[]; quote?: string };
+
+const therapists: Card[] = [
   { name: "Esther Murungi", title: "Mood & Anxiety Therapist", image: estherMurungi, id: "2fe81e18-5963-4dd6-bd80-936a0c902d2b", tags: ["Anxiety", "Depression"], quote: "You don't have to understand everything you feel to start feeling better." },
   { name: "Atwiine Priscilla", title: "Trauma Counsellor", image: atwiiinePriscilla, id: "01dd47fd-0fcc-459a-b6c3-bf39f7926da6", tags: ["Trauma", "Burnout"], quote: "Healing after hard events is possible, one steady step at a time." },
   { name: "Julius Kizito", title: "Counsellor", image: juliusKizito, id: "7542d74b-3e3c-4437-a329-7865e6cde942", tags: ["Addiction", "Youth"], quote: "I help people take back control of their lives, without judgement." },
@@ -18,8 +23,42 @@ const therapists = [
   { name: "Nassuuna Margret", title: "Counsellor", image: nassuunaMargret, id: "fde2986e-81fe-4ed8-b56d-df4c8f542011", tags: ["Addiction", "Mood"], quote: "Recovery starts with a safe place to be honest." },
 ];
 
-const TherapistShowcase = () => (
-  <section className="py-20 md:py-28 bg-secondary/40" aria-labelledby="meet-therapists-heading">
+const firstName = (name: string) =>
+  ["Atwiine Priscilla", "Atibuni Simon", "Nassuuna Margret"].includes(name) ? name.split(" ")[1] : name.split(" ")[0];
+
+const TherapistShowcase = () => {
+  const [cards, setCards] = useState<Card[]>(therapists);
+
+  useEffect(() => {
+    supabase
+      .from("specialists")
+      .select("id,name,type,specialties,image_url")
+      .eq("is_active", true)
+      .order("created_at", { ascending: true })
+      .then(({ data }) => {
+        if (!data?.length) return;
+        const curated = new Map(therapists.map((t) => [t.id, t]));
+        const rest: Card[] = data
+          .filter((d) => !curated.has(d.id) && getSpecialistImage(d.name, d.image_url))
+          .map((d) => ({
+            id: d.id,
+            name: d.name,
+            title: d.type ? d.type.charAt(0).toUpperCase() + d.type.slice(1) : "Therapist",
+            image: getSpecialistImage(d.name, d.image_url) as string,
+            tags: (d.specialties ?? []).slice(0, 2).map((x: string) => x.split(/[,(&]/)[0].trim()),
+          }));
+        setCards([...therapists.filter((t) => data.some((d) => d.id === t.id)), ...rest]);
+      });
+  }, []);
+
+  const loop = [...cards, ...cards];
+
+  return (
+  <section className="py-20 md:py-28 bg-secondary/40 overflow-hidden" aria-labelledby="meet-therapists-heading">
+    <style>{`@keyframes ts-marquee{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+      .ts-track{animation:ts-marquee ${cards.length * 6}s linear infinite}
+      .ts-track:hover{animation-play-state:paused}
+      @media (prefers-reduced-motion:reduce){.ts-track{animation:none}}`}</style>
     <div className="container mx-auto px-4">
       <div className="text-center max-w-3xl mx-auto mb-12">
         <p className="text-sm font-semibold text-primary uppercase tracking-wider mb-4">Meet Our Therapists</p>
@@ -31,41 +70,44 @@ const TherapistShowcase = () => (
         </p>
         <p className="mt-4 text-xs text-muted-foreground">All therapists are licensed and verified. Sessions from 75,000 UGX.</p>
       </div>
+    </div>
 
-      <div className="flex md:grid md:grid-cols-3 lg:grid-cols-5 gap-4 overflow-x-auto md:overflow-visible snap-x snap-mandatory pb-4 -mx-4 px-4 md:mx-0 md:px-0">
-        {therapists.map((t) => (
-          <Link
-            key={t.id}
-            to={specialistPath(t)}
-            className="group relative shrink-0 w-[75%] sm:w-[45%] md:w-auto snap-start aspect-[3/4] rounded-3xl overflow-hidden bg-muted shadow-md hover:shadow-xl transition-shadow"
-            aria-label={`Book with ${t.name}`}
-          >
-            <img src={t.image} alt={t.name} loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105" />
-            <div className="absolute inset-0 bg-gradient-to-t from-foreground/95 via-foreground/60 via-40% to-transparent to-75%" />
-            <div className="absolute inset-x-0 bottom-0 p-5 text-background">
-              <p className="font-serif text-lg leading-snug mb-3">&ldquo;{t.quote}&rdquo;</p>
-              <p className="font-semibold text-sm">{t.name}</p>
-              <p className="text-xs opacity-80 mb-3">{t.title}</p>
-              <div className="flex flex-wrap gap-1.5 mb-4">
-                {t.tags.map((tag) => (
-                  <span key={tag} className="text-[11px] px-2 py-0.5 rounded-full bg-background/20">{tag}</span>
-                ))}
-              </div>
-              <span className="inline-flex items-center gap-1 text-sm font-medium rounded-full bg-primary text-primary-foreground px-4 py-2">
-                Book with {t.name.split(" ")[t.name === "Atwiine Priscilla" || t.name === "Atibuni Simon" || t.name === "Nassuuna Margret" ? 1 : 0]} <ArrowRight className="w-4 h-4" />
-              </span>
+    <div className="ts-track flex w-max gap-5">
+      {loop.map((t, i) => (
+        <Link
+          key={`${t.id}-${i}`}
+          to={specialistPath(t)}
+          aria-hidden={i >= cards.length || undefined}
+          tabIndex={i >= cards.length ? -1 : undefined}
+          className="group w-64 shrink-0 rounded-3xl overflow-hidden bg-card border border-border shadow-sm hover:shadow-lg transition-shadow flex flex-col"
+        >
+          <div className="aspect-[4/5] bg-muted overflow-hidden">
+            <img src={t.image} alt={t.name} loading="lazy" decoding="async" className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105" />
+          </div>
+          <div className="p-5 flex flex-col flex-1">
+            {t.quote && <p className="font-serif text-base leading-snug text-foreground mb-3">&ldquo;{t.quote}&rdquo;</p>}
+            <p className="font-semibold text-sm text-foreground">{t.name}</p>
+            <p className="text-xs text-muted-foreground mb-3">{t.title}</p>
+            <div className="flex flex-wrap gap-1.5 mb-4">
+              {t.tags.map((tag) => (
+                <span key={tag} className="text-[11px] px-2 py-0.5 rounded-full bg-secondary text-secondary-foreground">{tag}</span>
+              ))}
             </div>
-          </Link>
-        ))}
-      </div>
-
-      <div className="text-center mt-10">
-        <Link to="/find-therapist">
-          <Button size="lg" className="rounded-full px-10 py-6 text-base font-medium">Meet all therapists</Button>
+            <span className="mt-auto inline-flex self-start items-center gap-1 text-sm font-medium rounded-full bg-primary text-primary-foreground px-4 py-2">
+              Book with {firstName(t.name)} <ArrowRight className="w-4 h-4" />
+            </span>
+          </div>
         </Link>
-      </div>
+      ))}
+    </div>
+
+    <div className="text-center mt-10">
+      <Link to="/find-therapist">
+        <Button size="lg" className="rounded-full px-10 py-6 text-base font-medium">Meet all therapists</Button>
+      </Link>
     </div>
   </section>
-);
+  );
+};
 
 export default TherapistShowcase;
