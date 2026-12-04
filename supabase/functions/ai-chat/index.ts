@@ -882,15 +882,18 @@ Deno.serve(async (req) => {
       ...messages.slice(-12),
     ];
 
-    // Step 1: ask model (non-streaming) whether it wants to call a tool.
+    // Step 1: one STREAMING call with tools. If the model answers directly,
+    // its words are forwarded to the visitor as they are generated (fast first
+    // words). Only when it asks for a tool do we wait, run tools, then stream again.
     const toolDecisionResp = await callGateway(LOVABLE_API_KEY, {
-      // With ANTHROPIC_API_KEY set, callGateway uses Claude and ignores this model string.
-      model: Deno.env.get("ANTHROPIC_API_KEY") ? "anthropic/claude-sonnet" : "google/gemini-2.5-flash",
+      model: Deno.env.get("ANTHROPIC_API_KEY") ? "anthropic/claude-sonnet" : "google/gemini-3.8-flash",
       messages: baseMessages,
       tools: TOOLS,
       tool_choice: "auto",
-      stream: false,
+      stream: true,
       max_tokens: 800,
+      // Short chat replies don't need long hidden "thinking" — it was most of the wait.
+      reasoning_effort: "low",
     });
 
     if (!toolDecisionResp.ok) {
@@ -909,9 +912,53 @@ Deno.serve(async (req) => {
       throw new Error(`AI gateway ${toolDecisionResp.status}`);
     }
 
-    const decisionJson = await toolDecisionResp.json();
-    const choiceMsg = decisionJson?.choices?.[0]?.message;
-    const toolCalls = choiceMsg?.tool_calls as Array<{ id: string; function: { name: string; arguments: string } }> | undefined;
+    const firstReader = toolDecisionResp.body!.getReader();
+    const peekDecoder = new TextDecoder();
+    const rawChunks: Uint8Array[] = [];
+    let peekBuf = "";
+    let preText = "";
+    let mode: "text" | "tools" | null = null;
+    const tcAcc: Record<number, { id: string; name: string; args: string }> = {};
+    while (mode !== "text") {
+      const { done, value } = await firstReader.read();
+      if (done) break;
+      rawChunks.push(value);
+      peekBuf += peekDecoder.decode(value, { stream: true });
+      const lines = peekBuf.split("\n");
+      peekBuf = lines.pop() || "";
+      for (const line of lines) {
+        const t = line.trim();
+        if (!t.startsWith("data:")) continue;
+        const payload = t.slice(5).trim();
+        if (payload === "[DONE]") continue;
+        try {
+          const delta = JSON.parse(payload)?.choices?.[0]?.delta;
+          if (Array.isArray(delta?.tool_calls) && delta.tool_calls.length) {
+            mode = "tools";
+            for (const tc of delta.tool_calls) {
+              const i = typeof tc.index === "number" ? tc.index : 0;
+              const cur = tcAcc[i] || (tcAcc[i] = { id: "", name: "", args: "" });
+              if (tc.id) cur.id = tc.id;
+              if (tc.function?.name) cur.name += tc.function.name;
+              if (tc.function?.arguments) cur.args += tc.function.arguments;
+            }
+          }
+          if (typeof delta?.content === "string" && delta.content) {
+            preText += delta.content;
+            if (mode !== "tools") mode = "text";
+          }
+        } catch (_e) { /* partial chunk */ }
+      }
+    }
+
+    const toolCalls = mode === "tools"
+      ? Object.keys(tcAcc).map(Number).sort((x, y) => x - y).map((i, n) => ({
+          id: tcAcc[i].id || `call_${n}`,
+          type: "function",
+          function: { name: tcAcc[i].name, arguments: tcAcc[i].args || "{}" },
+        }))
+      : undefined;
+    const choiceMsg = { content: preText, tool_calls: toolCalls };
 
     let conversation = baseMessages;
     let usedTools: string[] = [];
@@ -931,9 +978,9 @@ Deno.serve(async (req) => {
           content: JSON.stringify(result),
         });
         if (sid) {
-          await supabase.from("chat_events").insert({
+          supabase.from("chat_events").insert({
             session_id: sid, event_type: "tool_called", metadata: { name: tc.function.name, args: parsedArgs } as never,
-          });
+          }).then(() => {}, () => {});
         }
       }
       conversation = [
@@ -943,26 +990,25 @@ Deno.serve(async (req) => {
       ];
     }
 
-    // Step 2: stream the final reply (with tool results in context if applicable).
-    // Speed: when no tool was needed, the first answer is already the reply.
-    // Reuse it instead of asking the model a second time (halves wait time).
-    const directText = (!toolCalls || toolCalls.length === 0) && typeof choiceMsg?.content === "string"
-      ? (choiceMsg.content as string).trim() : "";
-    const aiResp = directText ? (() => {
-      const enc = new TextEncoder();
-      const parts = directText.match(/[\s\S]{1,40}/g) || [];
-      return new Response(new ReadableStream({
-        start(c) {
-          for (const part of parts) c.enqueue(enc.encode(`data: ${JSON.stringify({ choices: [{ delta: { content: part } }] })}\n\n`));
-          c.enqueue(enc.encode("data: [DONE]\n\n"));
-          c.close();
-        },
-      }), { status: 200 });
-    })() : await callGateway(LOVABLE_API_KEY, {
-      model: Deno.env.get("ANTHROPIC_API_KEY") ? "anthropic/claude-sonnet" : "google/gemini-2.5-flash",
+    // Step 2: direct answer -> replay what we read and pipe the rest live.
+    const aiResp = mode !== "tools" ? new Response(new ReadableStream({
+      async start(c) {
+        for (const ch of rawChunks) c.enqueue(ch);
+        try {
+          while (true) {
+            const { done, value } = await firstReader.read();
+            if (done) break;
+            c.enqueue(value);
+          }
+        } catch (e) { console.error("first stream error", e); }
+        c.close();
+      },
+    }), { status: 200 }) : await callGateway(LOVABLE_API_KEY, {
+      model: Deno.env.get("ANTHROPIC_API_KEY") ? "anthropic/claude-sonnet" : "google/gemini-3.8-flash",
       messages: conversation,
       stream: true,
       max_tokens: 480,
+      reasoning_effort: "low",
     });
 
     if (!aiResp.ok) {
