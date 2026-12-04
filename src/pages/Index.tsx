@@ -113,6 +113,7 @@ const Index = () => {
         <TrustStatsBar />
         {v.how1 && <HowItWorksSimple />}
         {v.concerns && <ConcernsSection />}
+        {v.therapists && <TherapistShowcase />}
         {v.why && <WhyInnerSpark />}
         {v.africa && <BuiltForAfrica />}
         {v.who5 && (
@@ -142,7 +143,6 @@ const Index = () => {
         </section>
         )}
         <ImpactCounter />
-        {v.therapists && <TherapistShowcase />}
         {v.testimonials && <TestimonialsSection />}
         {v.how2 && <HowItWorks />}
         {v.whisper && <WhisperTeaser />}
