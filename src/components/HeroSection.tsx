@@ -5,6 +5,9 @@ import { Shield, Star, Users, CheckCircle } from "lucide-react";
 import { motion } from "framer-motion";
 import { useBookingFlow } from "@/hooks/useBookingFlow";
 import BookingFormModal from "@/components/BookingFormModal";
+import HeroQuestion from "@/components/HeroQuestion";
+import { HERO_MARKETS, HeroVariantId } from "@/lib/heroVariants";
+import { trackEvent } from "@/lib/analytics";
 
 const heroVideos = [
   "/hero-videos/hero-1.mp4",
@@ -37,6 +40,7 @@ const HeroSection = () => {
   const [preloadNext, setPreloadNext] = useState(false); // gate the second buffer's src
   const aRef = useRef<HTMLVideoElement | null>(null);
   const bRef = useRef<HTMLVideoElement | null>(null);
+  const [heroVariant, setHeroVariant] = useState<HeroVariantId>(1);
   const { startBooking, closeFlow, isBookingFormOpen, actionType } = useBookingFlow();
 
   // Enable videos only once the page has painted, so the hero text (the LCP
@@ -159,26 +163,8 @@ const HeroSection = () => {
             <span className="text-sm font-medium text-primary-foreground">Africa's Most Accessible Mental Wellness Platform</span>
           </motion.div>
 
-          {/* Main Headline */}
-          <motion.h1
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-primary-foreground leading-[1.08] tracking-tight mb-5 font-display"
-          >
-            Talk to a licensed therapist in Uganda,{' '}
-            <span className="text-primary">from UGX 30,000</span>
-          </motion.h1>
-
-          {/* Sub-headline */}
-          <motion.p
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="text-lg md:text-xl text-primary-foreground/85 mb-4 leading-relaxed max-w-xl"
-          >
-            Video, voice or chat sessions from your phone. Pay with MTN or Airtel Mobile Money. Private, and booked in about 2 minutes.
-          </motion.p>
+          {/* Stable H1 + time-of-day question */}
+          <HeroQuestion market={HERO_MARKETS.uganda} onVariant={setHeroVariant} />
 
           {/* Trust points */}
           <motion.div
@@ -211,7 +197,7 @@ const HeroSection = () => {
             <Button
               size="lg"
               className="bg-primary hover:bg-primary/90 text-primary-foreground px-10 py-7 text-lg font-bold rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
-              onClick={startBooking}
+              onClick={() => { trackEvent("hero_cta_click", { cta: "book", hero_variant: heroVariant }); startBooking(); }}
             >
               Book a Session
             </Button>
@@ -221,7 +207,7 @@ const HeroSection = () => {
               asChild
               className="px-8 py-7 text-lg font-semibold rounded-full border-2 border-primary-foreground/40 text-primary-foreground hover:bg-primary-foreground/10 transition-all duration-300"
             >
-              <Link to="/whisper">Not ready? Send a free anonymous Whisper</Link>
+              <Link to="/whisper" onClick={() => trackEvent("hero_cta_click", { cta: "whisper", hero_variant: heroVariant })}>Not ready? Send a free anonymous Whisper</Link>
             </Button>
           </motion.div>
 

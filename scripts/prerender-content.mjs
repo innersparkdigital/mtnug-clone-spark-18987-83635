@@ -29,9 +29,9 @@ export const ROUTES = [
     title: "Online Therapy in Uganda from UGX 30,000 | InnerSpark Africa",
     description:
       "Talk to a licensed Ugandan therapist by video, voice or chat from UGX 30,000. Pay with MTN or Airtel Money. Private, and booked in about 2 minutes.",
-    h1: "Talk to a licensed therapist in Uganda, from UGX 30,000",
+    h1: "Online therapy in Uganda from UGX 30,000",
     intro:
-      "Video, voice or chat sessions from your phone. Pay with MTN or Airtel Mobile Money. Private, and booked in about 2 minutes.",
+      "Hey. How are you, really? If \"I'm fine\" hasn't been true for a while, talk to a licensed Ugandan therapist. Sessions from UGX 30,000. It helps to talk, and there's no judgment here.",
     sections: [
       {
         h2: "How online therapy with InnerSpark works",
