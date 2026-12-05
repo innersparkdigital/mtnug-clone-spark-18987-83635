@@ -5,7 +5,7 @@ import { FrRise, FrParallaxBlob } from "@/components/fruitful/FrMotion";
 
 const steps = [
   { icon: ClipboardCheck, title: "Pick your therapist", desc: "Browse by language and specialty, or take the free 1-minute check and we will suggest a match." },
-  { icon: UserCheck, title: "Choose a time and pay", desc: "Evenings and weekends available. Pay with MTN or Airtel Mobile Money." },
+  { icon: UserCheck, title: "Choose a time and pay", desc: "Evenings and weekends available. Pay with Mobile Money." },
   { icon: Video, title: "Meet your therapist", desc: "Join from your phone. Our team confirms your booking on WhatsApp." },
 ];
 

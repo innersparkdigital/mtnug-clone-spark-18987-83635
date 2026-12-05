@@ -21,6 +21,7 @@ import ImpactCounter from "@/components/home/ImpactCounter";
 import SDGAlignment from "@/components/home/SDGAlignment";
 import WhisperTeaser from "@/components/home/WhisperTeaser";
 import { useSectionVisibility } from "@/hooks/useSectionVisibility";
+import SolutionsSection from "@/components/home/SolutionsSection";
 import GeoCountryBanner from "@/components/GeoCountryBanner";
 
 const Index = () => {
@@ -110,6 +111,7 @@ const Index = () => {
         <GeoCountryBanner />
         <Header />
         {v.hero && <HeroSection />}
+        <SolutionsSection />
         <TrustStatsBar />
         {v.how1 && <HowItWorksSimple />}
         {v.concerns && <ConcernsSection />}
