@@ -26,12 +26,12 @@ export const GLOBAL_LINKS = [
 export const ROUTES = [
   {
     path: "/",
-    title: "Book Licensed Online Therapy Uganda | Video UGX 75,000 | InnerSpark",
+    title: "Online Therapy in Uganda from UGX 30,000 | InnerSpark Africa",
     description:
-      "For professionals ready to pay for confidential care. Book a licensed African therapist — video UGX 75,000 or chat UGX 30,000. Mobile Money or card.",
-    h1: "Africa's Most Accessible Mental Wellness Platform",
+      "Talk to a licensed Ugandan therapist by video, voice or chat from UGX 30,000. Pay with MTN or Airtel Money. Private, and booked in about 2 minutes.",
+    h1: "Talk to a licensed therapist in Uganda, from UGX 30,000",
     intro:
-      "Connect with licensed African therapists via video, voice or chat. Sessions start from UGX 30,000 (about $8) and are available in Uganda, Kenya, Tanzania and beyond — confidential, judgement-free and bookable in about two minutes.",
+      "Video, voice or chat sessions from your phone. Pay with MTN or Airtel Mobile Money. Private, and booked in about 2 minutes.",
     sections: [
       {
         h2: "How online therapy with InnerSpark works",

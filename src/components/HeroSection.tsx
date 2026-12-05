@@ -166,9 +166,8 @@ const HeroSection = () => {
             transition={{ duration: 0.6, delay: 0.1 }}
             className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-primary-foreground leading-[1.08] tracking-tight mb-5 font-display"
           >
-            Africa's Most{' '}
-            <span className="text-primary">Accessible</span>{' '}
-            Mental Wellness Platform
+            Talk to a licensed therapist in Uganda,{' '}
+            <span className="text-primary">from UGX 30,000</span>
           </motion.h1>
 
           {/* Sub-headline */}
@@ -178,8 +177,7 @@ const HeroSection = () => {
             transition={{ duration: 0.6, delay: 0.2 }}
             className="text-lg md:text-xl text-primary-foreground/85 mb-4 leading-relaxed max-w-xl"
           >
-            Connect with licensed African therapists via video, voice, or chat. Starting from{' '}
-            <span className="font-bold text-primary-foreground">UGX 30,000 / ~$8</span> per session. Available in Uganda, Kenya, Tanzania and beyond.
+            Video, voice or chat sessions from your phone. Pay with MTN or Airtel Mobile Money. Private, and booked in about 2 minutes.
           </motion.p>
 
           {/* Trust points */}
@@ -191,15 +189,15 @@ const HeroSection = () => {
           >
             <span className="flex items-center gap-1.5">
               <CheckCircle className="w-4 h-4 text-green-wellness" />
-              Licensed Professionals
+              Licensed therapists
             </span>
             <span className="flex items-center gap-1.5">
               <CheckCircle className="w-4 h-4 text-green-wellness" />
-              100% Confidential
+              Private and confidential
             </span>
             <span className="flex items-center gap-1.5">
               <CheckCircle className="w-4 h-4 text-green-wellness" />
-              Available 24/7
+              Mobile Money accepted
             </span>
           </motion.div>
 
@@ -223,7 +221,7 @@ const HeroSection = () => {
               asChild
               className="px-8 py-7 text-lg font-semibold rounded-full border-2 border-primary-foreground/40 text-primary-foreground hover:bg-primary-foreground/10 transition-all duration-300"
             >
-              <Link to="/specialists">Browse Therapists</Link>
+              <Link to="/whisper">Not ready? Send a free anonymous Whisper</Link>
             </Button>
           </motion.div>
 

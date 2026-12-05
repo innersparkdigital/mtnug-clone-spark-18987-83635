@@ -17,7 +17,7 @@ const concerns = [
   {
     icon: Heart,
     title: "Marriage Issues",
-    desc: "Dealing with tensions in your relationship? Feeling disconnected? Don't hesitate to seek help from experts who can help you strengthen your relationship and grow closer.",
+    desc: "Counselling for couples and families, to talk through tension and reconnect.",
     seoName: "Marriage Counselling",
     seoDesc: "Professional marriage counselling and relationship therapy for couples dealing with communication issues, trust problems, and emotional disconnection.",
     image: marriageImg.url,
@@ -26,7 +26,7 @@ const concerns = [
   {
     icon: CloudRain,
     title: "Feeling Lonely",
-    desc: "Experiencing difficulty understanding your emotions? Finding yourself on the brink of tears? Reach out to experts who cultivate an atmosphere of unconditional support.",
+    desc: "A warm, steady space to talk with someone who listens without judgement.",
     seoName: "Loneliness & Emotional Support",
     seoDesc: "Therapy and emotional support for individuals experiencing loneliness, social isolation, and difficulty connecting with others.",
     image: lonelyImg.url,
@@ -35,7 +35,7 @@ const concerns = [
   {
     icon: AlertTriangle,
     title: "Trauma",
-    desc: "Having trouble pinpointing the root causes of your triggers? Connect with seasoned professionals and begin your journey of self-discovery without delay.",
+    desc: "Support after difficult events, at a pace that feels safe for you.",
     seoName: "Trauma Therapy",
     seoDesc: "Evidence-based trauma therapy including PTSD treatment, trauma recovery, and trigger management with licensed professionals.",
     image: traumaImg.url,
@@ -44,7 +44,7 @@ const concerns = [
   {
     icon: Brain,
     title: "Overthinking",
-    desc: "Struggling to manage your thoughts? Constantly feeling overwhelmed? Connect with professionals who provide a safe space to help you find peace and clarity.",
+    desc: "Practical tools to slow racing thoughts and find more calm and clarity.",
     seoName: "Overthinking & Rumination Therapy",
     seoDesc: "Professional help for overthinking, rumination, and intrusive thoughts using cognitive behavioural therapy techniques.",
     image: overthinkingImg.url,
@@ -53,7 +53,7 @@ const concerns = [
   {
     icon: Frown,
     title: "Sadness",
-    desc: "Feeling out of touch with your joyful self? Share your thoughts and concerns with experts and experience an instant uplift in your mood.",
+    desc: "A steady space to talk through low mood and grief with a licensed therapist.",
     seoName: "Depression & Sadness Counselling",
     seoDesc: "Counselling for persistent sadness, low mood, and depression symptoms with compassionate licensed therapists.",
     image: sadnessImg.url,
@@ -62,7 +62,7 @@ const concerns = [
   {
     icon: Wind,
     title: "Anxiety",
-    desc: "Are negative thoughts distancing you from reality? Engage in conversations with esteemed experts and witness tangible improvement.",
+    desc: "Practical tools and regular support to manage worry and anxious thoughts.",
     seoName: "Anxiety Treatment",
     seoDesc: "Professional anxiety treatment including generalised anxiety disorder, social anxiety, and panic attacks with licensed therapists.",
     image: anxietyImg.url,
@@ -71,7 +71,7 @@ const concerns = [
   {
     icon: Flame,
     title: "Stress",
-    desc: "Is stress hindering you from fully enjoying life? Reconnect with top industry professionals and reclaim the joys of life today.",
+    desc: "Support for work stress and burnout, for professionals and teams.",
     seoName: "Stress Management Therapy",
     seoDesc: "Stress management therapy and coping strategies for work stress, burnout, and chronic stress with qualified professionals.",
     image: stressImg.url,
@@ -80,7 +80,7 @@ const concerns = [
   {
     icon: Cigarette,
     title: "Addictions",
-    desc: "Drinking, gambling, scrolling or substances taking over? Work with professionals who help you understand the pull, build control, and recover without judgement.",
+    desc: "Recovery plans that focus on the long term, without judgement.",
     seoName: "Addiction Treatment",
     seoDesc: "Professional addiction treatment and recovery support for alcohol, substances, gambling, gaming and internet addiction with licensed therapists.",
     image: addictionImg.url,

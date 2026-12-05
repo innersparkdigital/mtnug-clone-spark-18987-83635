@@ -4,9 +4,9 @@ import { Button } from "@/components/ui/button";
 import { FrRise, FrParallaxBlob } from "@/components/fruitful/FrMotion";
 
 const steps = [
-  { icon: ClipboardCheck, title: "Take the free WHO-5 check", desc: "A 1-minute wellbeing screening to understand where you are today." },
-  { icon: UserCheck, title: "Get matched to a therapist", desc: "We recommend the right licensed therapist for your needs and language." },
-  { icon: Video, title: "Start your session today", desc: "Connect by video, voice or chat — from your phone, anywhere in Africa." },
+  { icon: ClipboardCheck, title: "Pick your therapist", desc: "Browse by language and specialty, or take the free 1-minute check and we will suggest a match." },
+  { icon: UserCheck, title: "Choose a time and pay", desc: "Evenings and weekends available. Pay with MTN or Airtel Mobile Money." },
+  { icon: Video, title: "Meet your therapist", desc: "Join from your phone. Our team confirms your booking on WhatsApp." },
 ];
 
 /* Sticky stacking cards, like the reference "How it works" scroll. */
@@ -18,7 +18,7 @@ const HowItWorksSimple = () => (
         <FrRise>
           <span className="fr-eyebrow">How it works</span>
           <h2 className="fr-title mb-6">Three steps to feeling better</h2>
-          <p className="fr-lead mb-8 max-w-md">From your first check-in to your first session, everything happens on your phone — in minutes, not weeks.</p>
+          <p className="fr-lead mb-8 max-w-md">Booking takes about 2 minutes. No paperwork, no referral needed.</p>
           <Button asChild size="lg" className="rounded-full px-8 group">
             <Link to="/mind-check">Start the free check <ArrowRight className="ml-1 w-4 h-4 transition-transform group-hover:translate-x-1" /></Link>
           </Button>

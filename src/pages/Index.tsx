@@ -98,9 +98,9 @@ const Index = () => {
   return (
     <>
       <Helmet>
-        <title>Book Licensed Online Therapy Uganda | Video UGX 75,000 | InnerSpark</title>
-        <meta name="description" content="For professionals ready to invest in confidential care. Book a licensed African therapist — video UGX 75,000 or chat UGX 30,000. Mobile Money or card. Uganda, Kenya, Tanzania and beyond." />
-        <meta property="og:title" content="Book Licensed Online Therapy Uganda | Video UGX 75,000 | InnerSpark" />
+        <title>Online Therapy in Uganda from UGX 30,000 | InnerSpark Africa</title>
+        <meta name="description" content="Talk to a licensed Ugandan therapist by video, voice or chat from UGX 30,000. Pay with MTN or Airtel Money. Private, and booked in about 2 minutes." />
+        <meta property="og:title" content="Online Therapy in Uganda from UGX 30,000 | InnerSpark Africa" />
         <meta property="og:description" content="Licensed African therapists for people ready to pay for real care. Video UGX 75,000 · Chat UGX 30,000. Book in about two minutes." />
         <meta name="keywords" content="book therapist Uganda, online therapy Uganda, licensed therapist Kampala, therapy cost Uganda, video therapy UGX 75000, chat therapy UGX 30000, online counselling Uganda, therapy for professionals Uganda, burnout therapy Uganda, couples counselling Uganda, teenage counselling Uganda, book online therapy Kenya, online therapist Nairobi, therapy M-Pesa Kenya, online therapy Tanzania, confidential therapy Africa" />
         <link rel="canonical" href="https://www.innersparkafrica.com/" />
