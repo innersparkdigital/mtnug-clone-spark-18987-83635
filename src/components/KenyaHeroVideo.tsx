@@ -1,11 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-
-const videos = [
-  "/hero-videos/hero-1.mp4",
-  "/hero-videos/hero-2.mp4",
-  "/hero-videos/hero-3.mp4",
-  "/hero-videos/hero-4.mp4",
-];
+import { heroVideos as videos } from "@/lib/heroVideos";
 
 export default function KenyaHeroVideo() {
   const [idx, setIdx] = useState(0);

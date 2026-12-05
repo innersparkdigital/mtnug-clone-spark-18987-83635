@@ -8,13 +8,7 @@ import BookingFormModal from "@/components/BookingFormModal";
 import HeroQuestion from "@/components/HeroQuestion";
 import { HERO_MARKETS, HeroVariantId } from "@/lib/heroVariants";
 import { trackEvent } from "@/lib/analytics";
-
-const heroVideos = [
-  "/hero-videos/hero-1.mp4",
-  "/hero-videos/hero-2.mp4",
-  "/hero-videos/hero-3.mp4",
-  "/hero-videos/hero-4.mp4",
-];
+import { heroVideos } from "@/lib/heroVideos";
 const SLIDE_MS = 7000;
 const PRELOAD_LEAD_MS = 1500; // start fetching the next clip this long before the swap
 
