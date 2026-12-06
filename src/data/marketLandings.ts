@@ -1,3 +1,5 @@
+import { CORE_MARKET_LANDINGS } from "./coreMarketLandings";
+
 export type MarketCity = { id: string; city: string; body: string; kw: string };
 
 export type MarketLanding = {
@@ -3018,3 +3020,5 @@ export const MARKET_LANDINGS: Record<string, MarketLanding> = {
     ]
   },
 };
+
+Object.assign(MARKET_LANDINGS, CORE_MARKET_LANDINGS);
