@@ -7,6 +7,7 @@ import { getSpecialistImage } from "@/lib/specialistImages";
 
 // Import specialist images
 import { specialistPath } from "@/lib/specialistSlug";
+import type { MarketLanding } from "@/data/marketLandings";
 import juliusKizito from "@/assets/specialists/julius-kizito.webp";
 import nassuunaMargret from "@/assets/specialists/nassuuna-margret.jpg";
 import atwiiinePriscilla from "@/assets/specialists/atwiine-priscilla.jpg";
@@ -43,7 +44,7 @@ const QUOTES: Record<string, string> = {
 const firstName = (name: string) =>
   ["Atwiine Priscilla", "Atibuni Simon", "Nassuuna Margret"].includes(name) ? name.split(" ")[1] : name.split(" ")[0];
 
-const TherapistShowcase = () => {
+const TherapistShowcase = ({ market }: { market?: MarketLanding }) => {
   const [cards, setCards] = useState<Card[]>(therapists);
 
   useEffect(() => {
@@ -86,7 +87,7 @@ const TherapistShowcase = () => {
         <p className="text-base md:text-lg text-muted-foreground leading-relaxed">
           Compassionate, qualified mental health professionals ready to support your journey to emotional wellbeing.
         </p>
-        <p className="mt-4 text-xs text-muted-foreground">All therapists are licensed and verified. Sessions from 75,000 UGX.</p>
+        <p className="mt-4 text-xs text-muted-foreground">All therapists are licensed and verified. Sessions from {market?.videoPrice || "75,000 UGX"}.</p>
       </div>
     </div>
 

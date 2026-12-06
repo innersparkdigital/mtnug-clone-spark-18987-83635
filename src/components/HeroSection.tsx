@@ -9,6 +9,8 @@ import HeroQuestion from "@/components/HeroQuestion";
 import { HERO_MARKETS, HeroVariantId } from "@/lib/heroVariants";
 import { trackEvent } from "@/lib/analytics";
 import { heroVideos } from "@/lib/heroVideos";
+import type { MarketLanding } from "@/data/marketLandings";
+import { marketHero } from "@/lib/marketPresentation";
 const SLIDE_MS = 7000;
 const PRELOAD_LEAD_MS = 1500; // start fetching the next clip this long before the swap
 
@@ -26,7 +28,7 @@ const shouldDisableVideo = () => {
   return false;
 };
 
-const HeroSection = () => {
+const HeroSection = ({ market }: { market?: MarketLanding }) => {
   const [videoEnabled, setVideoEnabled] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [idx, setIdx] = useState(0);
@@ -158,7 +160,7 @@ const HeroSection = () => {
           </motion.div>
 
           {/* Stable H1 + time-of-day question */}
-          <HeroQuestion market={HERO_MARKETS.uganda} onVariant={setHeroVariant} />
+          <HeroQuestion market={market ? marketHero(market) : HERO_MARKETS.uganda} onVariant={setHeroVariant} />
 
           {/* Trust points */}
           <motion.div
@@ -177,7 +179,7 @@ const HeroSection = () => {
             </span>
             <span className="flex items-center gap-1.5">
               <CheckCircle className="w-4 h-4 text-green-wellness" />
-              Mobile Money accepted
+              {market?.trustPayment || "Mobile Money accepted"}
             </span>
           </motion.div>
 
