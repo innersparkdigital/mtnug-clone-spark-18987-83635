@@ -526,7 +526,7 @@ const App = () => (
                 {/* Location SEO Pages */}
                 <Route
                   path="/therapy-in-uganda"
-                  element={<TherapyInUganda />}
+                  element={<LocalizedTherapy marketOverride="uganda" />}
                 />
                 <Route
                   path="/therapy-in-kampala"
@@ -543,6 +543,7 @@ const App = () => (
                 <Route path="/feedback" element={<SessionFeedback />} />
                 <Route path="/kenya" element={<Kenya />} />
                 {/* Country money pages — Kenya-style high-intent (local price + Book + WhatsApp) */}
+                <Route path="/south-africa" element={<LocalizedTherapy marketOverride="south-africa" />} />
                 <Route path="/tanzania" element={<LocalizedTherapy marketOverride="tanzania" />} />
                 <Route path="/nigeria" element={<LocalizedTherapy marketOverride="nigeria" />} />
                 <Route path="/ghana" element={<LocalizedTherapy marketOverride="ghana" />} />
