@@ -45,18 +45,38 @@ export function routeInventory() {
     if (!route || /[:*]/.test(route)) return;
     let component;
     let redirect;
+    let market;
     walk(node, child => {
       if (!ts.isJsxSelfClosingElement(child) || child === node) return;
       if (child.tagName.getText() === 'Navigate') redirect = attributes(child).to;
-      else component ??= child.tagName.getText();
+      else if (!component) { component = child.tagName.getText(); market = attributes(child).marketOverride; }
     });
-    if (!routes.has(route)) routes.set(route, { path: route, source: sources.get(component), redirect, private: PRIVATE.has(route) || route.startsWith('/thank-you-') });
+    if (!routes.has(route)) routes.set(route, { path: route, source: sources.get(component), market, redirect, private: PRIVATE.has(route) || route.startsWith('/thank-you-') });
   });
   return [...routes.values()];
 }
 
+const MARKET_DATA = ['src/data/coreMarketLandings.ts', 'src/data/marketLandings.ts'];
+function marketMetadata(route) {
+  for (const file of MARKET_DATA) {
+    let found;
+    walk(parse(file), node => {
+      if (found || !ts.isObjectLiteralExpression(node)) return;
+      const props = {};
+      node.properties.forEach(p => { if (ts.isPropertyAssignment(p)) { const v = literal(p.initializer); if (v) props[p.name.getText().replace(/["']/g, '')] = v; } });
+      if (props.slug === route.market && props.title && props.description) found = props;
+    });
+    if (found) {
+      const h1 = found.h1 || found.title.split('|')[0].trim();
+      return { path: route.path, title: decode(found.title), description: decode(found.description), h1: decode(h1), intro: decode(found.description), sections: [] };
+    }
+  }
+  throw new Error(`Missing market metadata for ${route.path} (${route.market})`);
+}
+
 export function metadataFromSource(route) {
   if (!route.source) throw new Error(`No page source for ${route.path}`);
+  if (route.market) return marketMetadata(route);
   const page = parse(route.source);
   const props = {};
   let title, description, h1;
