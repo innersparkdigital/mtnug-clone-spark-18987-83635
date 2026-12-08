@@ -98,12 +98,8 @@ const Trainings = () => {
 
   useEffect(() => {
     const fetchTrainings = async () => {
-      const { data, error } = await supabase
-        .from("trainings")
-        .select("*")
-        .eq("is_active", true)
-        .order("training_date", { ascending: true });
-      if (!error && data) setTrainings(data);
+      const { data, error } = await supabase.rpc("list_public_trainings");
+      if (!error && data) setTrainings((data as unknown as Training[]).map((t) => ({ ...t, meeting_link: null, meeting_password: null })));
       setLoading(false);
     };
     fetchTrainings();
@@ -135,6 +131,12 @@ const Trainings = () => {
 
       if (error) throw error;
 
+      const { data: joinRows } = await supabase.rpc("get_training_join_details", {
+        _training_id: selectedTraining.id,
+        _email: formData.email.trim(),
+      });
+      const join = (Array.isArray(joinRows) ? joinRows[0] : null) as { meeting_link: string | null; meeting_password: string | null } | null;
+
       // Send confirmation email via transactional email system
       const firstName = formData.full_name.trim().split(" ")[0];
       const trainingDateFormatted = format(new Date(selectedTraining.training_date), "EEEE, MMMM d, yyyy");
@@ -149,8 +151,8 @@ const Trainings = () => {
             trainingTitle: selectedTraining.title,
             trainingDate: trainingDateFormatted,
             trainingTime: formatTimeRange(selectedTraining.training_date, selectedTraining.end_time),
-            meetingLink: selectedTraining.meeting_link || "",
-            meetingPassword: selectedTraining.meeting_password || "",
+            meetingLink: join?.meeting_link || "",
+            meetingPassword: join?.meeting_password || "",
             facilitatorName: selectedTraining.facilitator_name,
             facilitatorTitle: selectedTraining.facilitator_title,
             facilitatorRole: selectedTraining.facilitator_role || "Facilitator",

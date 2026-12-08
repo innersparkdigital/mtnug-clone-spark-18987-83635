@@ -5137,6 +5137,13 @@ export type Database = {
         Args: { _report_id: string; _service_id: string }
         Returns: Json
       }
+      get_training_join_details: {
+        Args: { _email: string; _training_id: string }
+        Returns: {
+          meeting_link: string
+          meeting_password: string
+        }[]
+      }
       get_whisper_by_token: { Args: { _token: string }; Returns: Json }
       has_page_access: {
         Args: { _page_key: string; _user_id: string }
@@ -5162,6 +5169,10 @@ export type Database = {
           _temporary_passcode: string
         }
         Returns: boolean
+      }
+      list_public_trainings: {
+        Args: Record<PropertyKey, never>
+        Returns: Json[]
       }
       lock_campaign_slug: { Args: { _slug: string }; Returns: undefined }
       log_referral_click: {
