@@ -77,7 +77,7 @@ const SolutionsSection = ({ market }: { market?: MarketLanding }) => {
           ))}
         </div>
         <p className="text-center text-sm text-muted-foreground mt-8 max-w-3xl mx-auto">
-          {market ? marketCheckoutNote(market) : "Voice sessions are also available. Pay by MTN, Airtel, card or bank transfer."}
+          {market ? marketCheckoutNote(market) : "Voice sessions are also available. Pay by Visa, Mastercard, MTN Mobile Money, Airtel Money or bank transfer."}
         </p>
       </div>
     </section>

@@ -225,7 +225,7 @@ export default function PsychometricAssessments() {
               <Button size="lg" variant="secondary" className="text-foreground" asChild>
                 <a href={whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp +256 792 085 773</a>
               </Button>
-              <Button size="lg" variant="outline" className="border-primary-foreground text-primary-foreground hover:bg-primary-foreground hover:text-primary" asChild>
+              <Button size="lg" variant="outline" className="bg-transparent border-primary-foreground text-primary-foreground hover:bg-primary-foreground hover:text-primary" asChild>
                 <Link to="/for-business#proposal-form">Request a business proposal</Link>
               </Button>
               <Button size="lg" variant="ghost" className="text-primary-foreground hover:bg-primary-foreground/15" asChild>

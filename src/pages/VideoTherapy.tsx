@@ -300,7 +300,7 @@ const VideoTherapy = () => {
               </Button>
             </a>
             <Link to="/specialists">
-              <Button size="lg" variant="outline" className="text-lg px-8 py-6 border-primary-foreground text-primary-foreground hover:bg-primary-foreground hover:text-primary">
+              <Button size="lg" variant="outline" className="bg-transparent text-lg px-8 py-6 border-primary-foreground text-primary-foreground hover:bg-primary-foreground hover:text-primary">
                 Browse Therapists
               </Button>
             </Link>

@@ -201,7 +201,7 @@ const HeroSection = ({ market }: { market?: MarketLanding }) => {
               size="lg"
               variant="outline"
               asChild
-              className="px-8 py-7 text-lg font-semibold rounded-full border-2 border-primary-foreground/40 text-primary-foreground hover:bg-primary-foreground/10 transition-all duration-300"
+              className="px-8 py-7 text-lg font-semibold rounded-full bg-transparent border-2 border-primary-foreground/40 text-primary-foreground hover:bg-primary-foreground/10 transition-all duration-300"
             >
               <Link to="/whisper" onClick={() => trackEvent("hero_cta_click", { cta: "whisper", hero_variant: heroVariant })}>Not ready? Send a free anonymous Whisper</Link>
             </Button>

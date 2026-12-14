@@ -311,7 +311,7 @@ const TherapyInUganda = () => {
                 </Button>
               </Link>
               <Link to="/mind-check">
-                <Button size="lg" variant="outline" className="text-lg px-8 py-6 rounded-full border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10">
+                <Button size="lg" variant="outline" className="bg-transparent text-lg px-8 py-6 rounded-full border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10">
                   <T>Take a Free Mental Health Test</T>
                 </Button>
               </Link>

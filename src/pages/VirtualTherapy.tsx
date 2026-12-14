@@ -291,7 +291,7 @@ const VirtualTherapy = () => {
               </Button>
             </a>
             <a href="/specialists">
-              <Button size="lg" variant="outline" className="border-primary-foreground text-primary-foreground hover:bg-primary-foreground hover:text-primary">
+              <Button size="lg" variant="outline" className="bg-transparent border-primary-foreground text-primary-foreground hover:bg-primary-foreground hover:text-primary">
                 Browse Therapists
               </Button>
             </a>

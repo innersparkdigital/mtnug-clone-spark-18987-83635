@@ -136,11 +136,11 @@ const Header = () => {
           <div className="flex items-center gap-4">
             <a href="tel:+256792085773" className="flex items-center gap-1 hover:text-primary transition-colors">
               <Phone className="w-3 h-3" />
-              <span>0792 085 773</span>
+              <span>+256 792 085 773</span>
             </a>
             <a href="tel:+256740616404" className="flex items-center gap-1 hover:text-primary transition-colors">
               <Phone className="w-3 h-3" />
-              <span>0740 616 404</span>
+              <span>+256 740 616 404</span>
             </a>
             {isAdmin && (
               <Link to="/corporate-admin" className="flex items-center gap-1 hover:text-primary transition-colors">
@@ -325,7 +325,7 @@ const Header = () => {
               )}
 
               <Link to="/donate-therapy" onClick={closeMobile} className="block py-2">
-                <Button variant="outline" className="w-full border-primary text-primary hover:bg-primary hover:text-primary-foreground">
+                <Button variant="outline" className="bg-transparent w-full border-primary text-primary hover:bg-primary hover:text-primary-foreground">
                   Donate Therapy
                 </Button>
               </Link>

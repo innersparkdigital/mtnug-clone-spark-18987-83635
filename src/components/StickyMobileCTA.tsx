@@ -15,7 +15,7 @@ const StickyMobileCTA = ({ market }: { market?: MarketLanding }) => {
           <Button className="flex-1 bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-full py-5 text-sm shadow-lg" onClick={startBooking}>
             {market ? `Book — ${market.chatPrice}` : "Book a Therapist"}
           </Button>
-          <Button variant="outline" className="flex-shrink-0 rounded-full py-5 text-sm border-primary text-primary hover:bg-primary hover:text-primary-foreground" asChild>
+          <Button variant="outline" className="bg-transparent flex-shrink-0 rounded-full py-5 text-sm border-primary text-primary hover:bg-primary hover:text-primary-foreground" asChild>
             <a href={`https://wa.me/256792085773?text=${encodeURIComponent(whatsappText)}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>
           </Button>
         </div>
