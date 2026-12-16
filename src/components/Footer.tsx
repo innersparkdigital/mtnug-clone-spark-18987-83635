@@ -1,83 +1,159 @@
-import { Facebook, Twitter, Instagram, Youtube, Linkedin, Mail, Phone, MapPin, MessageCircle } from "lucide-react";
+import {
+  ChevronDown,
+  Facebook,
+  Instagram,
+  Linkedin,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Phone,
+  Twitter,
+  Youtube,
+} from "lucide-react";
 import { Link } from "react-router-dom";
-import { Button } from "@/components/ui/button";
 import { LanguageSelector } from "@/components/LanguageSelector";
-import dataProtectionLogo from "@/assets/compliance/personal-data-protection-office.png.asset.json";
+import dataProtectionLogo from "@/assets/compliance/personal-data-protection-office-uganda.png.asset.json";
+
+const companyLinks = [
+  { to: "/about", label: "About InnerSpark" },
+  { to: "/blog", label: "Blog" },
+  { to: "/events-training", label: "Events & training" },
+  { to: "/contact", label: "Contact us" },
+  { to: "/donate-therapy", label: "Donate Therapy" },
+  { to: "/therapist", label: "Therapist Portal login" },
+  { to: "/corporate-dashboard", label: "Company administrator login" },
+];
+
+const serviceLinks = [
+  { to: "/online-therapy", label: "Online Therapy" },
+  { to: "/specialists", label: "Find a Therapist" },
+  { to: "/support-groups", label: "Support Groups" },
+  { to: "/mind-check", label: "Mind-Check" },
+  { to: "/whisper", label: "Whisper" },
+  { to: "/amani-ai", label: "Amani AI" },
+  { to: "/for-business", label: "InnerSpark for Business" },
+  { to: "/corporate-wellbeing-check", label: "Corporate Screening" },
+  { to: "/blog/corporate-wellbeing-screening-uganda", label: "Corporate Screening Guide — UGX 7,500" },
+  { to: "/learning", label: "Learning Hub" },
+  { to: "/for-business/psychometric-assessments", label: "Psychometric Assessments" },
+  { to: "/events-training/trainings", label: "S.P.A.R.K Training" },
+];
+
+const locationLinks = [
+  { to: "/online-therapy-africa", label: "Online therapy in Africa" },
+  { to: "/online-therapy-diaspora", label: "Online therapy worldwide — everyone welcome" },
+  { to: "/online-therapy-nigeria", label: "Therapy in Nigeria" },
+  { to: "/online-therapy-ghana", label: "Therapy in Ghana" },
+  { to: "/online-therapy-south-africa", label: "Therapy in South Africa" },
+  { to: "/kenya", label: "Therapy in Kenya" },
+  { to: "/nigeria", label: "Therapy in Nigeria — local pricing" },
+  { to: "/tanzania", label: "Therapy in Tanzania" },
+  { to: "/rwanda", label: "Therapy in Rwanda" },
+  { to: "/botswana", label: "Therapy in Botswana" },
+  { to: "/namibia", label: "Therapy in Namibia" },
+  { to: "/canada", label: "Therapy in Canada" },
+  { to: "/uk", label: "Therapy in United Kingdom" },
+  { to: "/ireland", label: "Therapy in Ireland" },
+  { to: "/germany", label: "Therapy in Germany" },
+  { to: "/france", label: "Therapy in France" },
+  { to: "/netherlands", label: "Therapy in Netherlands" },
+  { to: "/switzerland", label: "Therapy in Switzerland" },
+  { to: "/belgium", label: "Therapy in Belgium" },
+  { to: "/spain", label: "Therapy in Spain" },
+  { to: "/portugal", label: "Therapy in Portugal" },
+  { to: "/italy", label: "Therapy in Italy" },
+  { to: "/norway", label: "Therapy in Norway" },
+  { to: "/sweden", label: "Therapy in Sweden" },
+  { to: "/denmark", label: "Therapy in Denmark" },
+  { to: "/finland", label: "Therapy in Finland" },
+  { to: "/australia", label: "Therapy in Australia" },
+  { to: "/new-zealand", label: "Therapy in New Zealand" },
+  { to: "/ghana", label: "Therapy in Ghana — local pricing" },
+  { to: "/gambia", label: "Therapy in The Gambia" },
+  { to: "/usa", label: "Therapy in the USA — everyone welcome" },
+  { to: "/therapy-in-uganda", label: "Therapy in Uganda" },
+  { to: "/therapy-for-executives", label: "Therapy for executives & leaders" },
+  { to: "/therapy-for-students-africa", label: "Therapy for students" },
+];
+
+const socialLinks = [
+  { href: "https://www.facebook.com/innersparkrecover", Icon: Facebook, label: "Facebook" },
+  { href: "https://x.com/innersparkrcv", Icon: Twitter, label: "Twitter" },
+  { href: "https://www.linkedin.com/in/inner-spark-581014326/", Icon: Linkedin, label: "LinkedIn" },
+  { href: "https://instagram.com/innersparkrecover", Icon: Instagram, label: "Instagram" },
+  { href: "https://www.youtube.com/@INNERSPARK36", Icon: Youtube, label: "YouTube" },
+];
+
+const footerLinkClass = "text-sm text-primary-foreground/75 transition-colors hover:text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary";
 
 const Footer = () => {
   return (
-    <footer className="bg-secondary text-foreground border-t border-border">
-      <div className="container mx-auto px-4 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
-          {/* Column 1 — Company */}
+    <footer className="bg-background px-3 pb-4 pt-2 sm:px-5 sm:pb-6">
+      <div className="container mx-auto overflow-hidden rounded-[2rem] bg-primary text-primary-foreground shadow-[var(--shadow-primary)]">
+        <div className="grid gap-10 p-7 sm:p-10 md:grid-cols-2 lg:grid-cols-[1.2fr_0.8fr_0.95fr_1.15fr] lg:gap-9 lg:p-12">
           <div>
-            <h4 className="font-display text-base font-semibold mb-4">Company</h4>
-            <ul className="space-y-2 text-sm text-muted-foreground">
-              <li><Link to="/about" className="hover:text-primary transition-colors">About</Link></li>
-              <li><Link to="/blog" className="hover:text-primary transition-colors">Blog</Link></li>
-              <li><Link to="/events-training" className="hover:text-primary transition-colors">Events</Link></li>
-              <li><Link to="/contact" className="hover:text-primary transition-colors">Contact</Link></li>
-              <li><Link to="/donate-therapy" className="hover:text-primary transition-colors">Donate Therapy</Link></li>
-              <li><Link to="/privacy-policy" className="hover:text-primary transition-colors">Privacy Policy</Link></li>
-              <li><Link to="/cookie-policy" className="hover:text-primary transition-colors">Cookie Policy</Link></li>
-            </ul>
+            <Link to="/" className="font-display text-2xl font-bold tracking-tight">
+              InnerSpark <span className="text-primary-foreground/75">Africa</span>
+            </Link>
+            <p className="mt-4 max-w-sm text-sm leading-6 text-primary-foreground/75">
+              Africa&apos;s accessible mental wellness platform, connecting individuals, organisations and communities to therapists and self-care tools.
+            </p>
+            <p className="mt-6 max-w-sm text-sm leading-6 text-primary-foreground">
+              Innerspark is registered with the Personal Data Protection Office in Uganda as both a data processor and a data controller.
+            </p>
+            <div className="mt-5 inline-flex rounded-2xl bg-background p-3">
+              <img
+                src={dataProtectionLogo.url}
+                alt="Personal Data Protection Office, Uganda"
+                width={263}
+                height={149}
+                loading="lazy"
+                className="h-auto w-40 max-w-full"
+              />
+            </div>
           </div>
 
-          {/* Column 2 — Individual */}
-          <div>
-            <h4 className="font-display text-base font-semibold mb-4">For Individuals</h4>
-            <ul className="space-y-2 text-sm text-muted-foreground">
-              <li><Link to="/online-therapy" className="hover:text-primary transition-colors">Online Therapy</Link></li>
-              <li><Link to="/specialists" className="hover:text-primary transition-colors">Find a Therapist</Link></li>
-              <li><Link to="/support-groups" className="hover:text-primary transition-colors">Support Groups</Link></li>
-              <li><Link to="/mind-check" className="hover:text-primary transition-colors">Mind-Check</Link></li>
-              <li><Link to="/whisper" className="hover:text-primary transition-colors">Whisper</Link></li>
-              <li><Link to="/amani-ai" className="hover:text-primary transition-colors">Amani AI</Link></li>
-              <li><Link to="/kenya" className="hover:text-primary transition-colors">Therapy in Kenya</Link></li>
-              <li><Link to="/therapy-in-uganda" className="hover:text-primary transition-colors">Therapy in Uganda</Link></li>
+          <nav aria-label="Company links">
+            <h2 className="font-display text-sm font-semibold uppercase tracking-[0.14em]">Company</h2>
+            <ul className="mt-5 space-y-3">
+              {companyLinks.map((link) => (
+                <li key={link.to}>
+                  <Link to={link.to} className={footerLinkClass}>{link.label}</Link>
+                </li>
+              ))}
             </ul>
-          </div>
+          </nav>
 
-          {/* Column 3 — Corporate */}
-          <div>
-            <h4 className="font-display text-base font-semibold mb-4">For Business</h4>
-            <ul className="space-y-2 text-sm text-muted-foreground">
-              <li><Link to="/for-business" className="hover:text-primary transition-colors">For Business</Link></li>
-              <li><Link to="/blog/corporate-wellbeing-screening-uganda" className="hover:text-primary transition-colors">Corporate Screening — UGX 7,500</Link></li>
-              <li><Link to="/learning" className="hover:text-primary transition-colors">Learning Hub</Link></li>
-              <li><Link to="/corporate-wellbeing-check" className="hover:text-primary transition-colors">Corporate Screening</Link></li>
-              <li><Link to="/for-business/psychometric-assessments" className="hover:text-primary transition-colors">Psychometric Assessments</Link></li>
-              <li><Link to="/events-training/trainings" className="hover:text-primary transition-colors">S.P.A.R.K Training</Link></li>
+          <nav aria-label="Service links">
+            <h2 className="font-display text-sm font-semibold uppercase tracking-[0.14em]">Our services</h2>
+            <ul className="mt-5 space-y-3">
+              {serviceLinks.map((link) => (
+                <li key={link.to}>
+                  <Link to={link.to} className={footerLinkClass}>{link.label}</Link>
+                </li>
+              ))}
             </ul>
-            <h4 className="font-display text-base font-semibold mt-6 mb-3">For Therapists</h4>
-            <ul className="space-y-2 text-sm text-muted-foreground">
-              <li><Link to="/therapist" className="hover:text-primary transition-colors">Therapist Portal login</Link></li>
-            </ul>
-            <h4 className="font-display text-base font-semibold mt-6 mb-3">For Companies</h4>
-            <ul className="space-y-2 text-sm text-muted-foreground">
-              <li>
-                <Link to="/corporate-dashboard" className="hover:text-primary transition-colors">
-                  For company or organisation administrators
-                </Link>
-              </li>
-            </ul>
-          </div>
+          </nav>
 
-          {/* Column 4 — Contact */}
           <div>
-            <h4 className="font-display text-base font-semibold mb-4">Contact</h4>
-            <ul className="space-y-3 text-sm text-muted-foreground">
-              <li className="flex items-start gap-2">
-                <Phone className="w-4 h-4 mt-0.5 text-primary flex-shrink-0" />
-                <a href="tel:+256792085773" className="hover:text-primary transition-colors">+256 792 085 773</a>
+            <h2 className="font-display text-sm font-semibold uppercase tracking-[0.14em]">Contact us</h2>
+            <ul className="mt-5 space-y-4 text-sm text-primary-foreground/80">
+              <li className="flex items-start gap-3">
+                <Phone className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <div className="space-y-1">
+                  <a href="tel:+256792085773" className="block hover:text-primary-foreground">+256 792 085 773</a>
+                  <a href="tel:+256740616404" className="block hover:text-primary-foreground">+256 740 616 404</a>
+                </div>
               </li>
-              <li className="flex items-start gap-2">
-                <Mail className="w-4 h-4 mt-0.5 text-primary flex-shrink-0" />
-                <a href="mailto:info@innersparkafrica.com" className="hover:text-primary transition-colors break-all">info@innersparkafrica.com</a>
+              <li className="flex items-start gap-3">
+                <Mail className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <a href="mailto:info@innersparkafrica.com" className="break-all hover:text-primary-foreground">
+                  info@innersparkafrica.com
+                </a>
               </li>
-              <li className="flex items-start gap-2">
-                <MapPin className="w-4 h-4 mt-0.5 text-primary flex-shrink-0" />
-                <span>National ICT Innovation Hub, Nakawa, Kampala</span>
+              <li className="flex items-start gap-3">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className="leading-6">National ICT Innovation Hub, Nakawa, Kampala, Uganda</span>
               </li>
             </ul>
 
@@ -85,148 +161,90 @@ const Footer = () => {
               href="https://wa.me/256792085773?text=Hi%20InnerSpark%2C%20I'd%20like%20to%20chat"
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-4 inline-flex"
+              className="mt-6 inline-flex items-center gap-2 rounded-full bg-background px-4 py-2.5 text-sm font-semibold text-foreground transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground"
             >
-              <Button size="sm" className="gap-2 bg-[#25D366] hover:bg-[#1ebe5b] text-white">
-                <MessageCircle className="w-4 h-4" /> Chat on WhatsApp
-              </Button>
+              <MessageCircle className="h-4 w-4" aria-hidden="true" />
+              Chat on WhatsApp
             </a>
 
-            {/* App badges */}
-            <div className="mt-4 flex flex-wrap gap-2">
-              <a
-                href="https://play.google.com/store/apps/details?id=com.innersparkafrica.app&hl=en"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Get it on Google Play"
-                className="inline-flex items-center gap-2 rounded-md bg-foreground text-background px-3 py-1.5 text-xs font-medium hover:opacity-90 transition"
-              >
-                <span className="text-[10px] opacity-80 leading-none">GET IT ON</span>
-                <span className="font-semibold">Google Play</span>
-              </a>
-              <Link
-                to="/app-coming-soon"
-                aria-label="InnerSpark app details"
-                className="inline-flex items-center gap-2 rounded-md border border-border px-3 py-1.5 text-xs font-medium hover:text-primary transition"
-              >
-                <span className="font-semibold">App details</span>
-              </Link>
-            </div>
-
-            {/* Socials */}
-            <div className="mt-5 flex items-center gap-2">
-              {[
-                { href: "https://www.facebook.com/innersparkrecover", Icon: Facebook, label: "Facebook" },
-                { href: "https://x.com/innersparkrcv", Icon: Twitter, label: "Twitter" },
-                { href: "https://www.linkedin.com/in/inner-spark-581014326/", Icon: Linkedin, label: "LinkedIn" },
-                { href: "https://instagram.com/innersparkrecover", Icon: Instagram, label: "Instagram" },
-                { href: "https://www.youtube.com/@INNERSPARK36", Icon: Youtube, label: "YouTube" },
-              ].map(({ href, Icon, label }) => (
+            <div className="mt-6 flex items-center gap-2">
+              {socialLinks.map(({ href, Icon, label }) => (
                 <a
                   key={label}
                   href={href}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={label}
-                  className="w-9 h-9 rounded-full bg-primary text-primary-foreground flex items-center justify-center hover:bg-primary/90 transition-colors"
+                  className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary-foreground/10 transition-colors hover:bg-primary-foreground/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground"
                 >
-                  <Icon className="w-4 h-4" />
+                  <Icon className="h-4 w-4" aria-hidden="true" />
                 </a>
               ))}
             </div>
           </div>
         </div>
 
-        {/* Where we work — global reach link cluster */}
-        <nav aria-label="Where we work" className="mb-8 border-t border-border pt-6">
-          <h4 className="font-display text-base font-semibold mb-3">Where we work</h4>
-          <ul className="flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted-foreground">
-            {[
-              { to: "/online-therapy-africa", label: "Online therapy in Africa" },
-              { to: "/online-therapy-diaspora", label: "Online therapy worldwide — everyone welcome" },
-              { to: "/online-therapy-nigeria", label: "Therapy in Nigeria" },
-              { to: "/online-therapy-ghana", label: "Therapy in Ghana" },
-              { to: "/online-therapy-south-africa", label: "Therapy in South Africa" },
-              { to: "/kenya", label: "Therapy in Kenya" },
-              { to: "/nigeria", label: "Therapy in Nigeria — local pricing" },
-              { to: "/tanzania", label: "Therapy in Tanzania" },
-              { to: "/rwanda", label: "Therapy in Rwanda" },
-              { to: "/botswana", label: "Therapy in Botswana" },
-              { to: "/namibia", label: "Therapy in Namibia" },
-              { to: "/canada", label: "Therapy in Canada" },
-              { to: "/uk", label: "Therapy in United Kingdom" },
-              { to: "/ireland", label: "Therapy in Ireland" },
-              { to: "/germany", label: "Therapy in Germany" },
-              { to: "/france", label: "Therapy in France" },
-              { to: "/netherlands", label: "Therapy in Netherlands" },
-              { to: "/switzerland", label: "Therapy in Switzerland" },
-              { to: "/belgium", label: "Therapy in Belgium" },
-              { to: "/spain", label: "Therapy in Spain" },
-              { to: "/portugal", label: "Therapy in Portugal" },
-              { to: "/italy", label: "Therapy in Italy" },
-              { to: "/norway", label: "Therapy in Norway" },
-              { to: "/sweden", label: "Therapy in Sweden" },
-              { to: "/denmark", label: "Therapy in Denmark" },
-              { to: "/finland", label: "Therapy in Finland" },
-              { to: "/australia", label: "Therapy in Australia" },
-              { to: "/new-zealand", label: "Therapy in New Zealand" },
-              { to: "/ghana", label: "Therapy in Ghana — local pricing" },
-              { to: "/gambia", label: "Therapy in The Gambia" },
-              { to: "/usa", label: "Therapy in the USA — everyone welcome" },
-              { to: "/therapy-in-uganda", label: "Therapy in Uganda" },
-              { to: "/therapy-for-executives", label: "Therapy for executives & leaders" },
-              { to: "/therapy-for-students-africa", label: "Therapy for students" },
-            ].map((l) => (
-              <li key={l.to}>
-                <Link to={l.to} className="hover:text-primary transition-colors">
-                  {l.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <details className="group border-t border-primary-foreground/20">
+          <summary className="flex cursor-pointer list-none flex-col items-start justify-between gap-4 px-7 py-5 sm:flex-row sm:items-center sm:px-10 lg:px-12 [&::-webkit-details-marker]:hidden">
+            <div>
+              <h2 className="font-display text-base font-semibold">Where we work</h2>
+              <p className="mt-1 text-sm text-primary-foreground/75">Online therapy across Africa and worldwide</p>
+            </div>
+            <span className="flex shrink-0 items-center gap-2 text-sm font-medium">
+              <span className="hidden sm:inline">Explore {locationLinks.length} locations</span>
+              <span className="sm:hidden">View locations</span>
+              <ChevronDown className="h-4 w-4 transition-transform duration-300 group-open:rotate-180" aria-hidden="true" />
+            </span>
+          </summary>
+          <nav aria-label="Where we work" className="px-7 pb-8 sm:px-10 lg:px-12">
+            <ul className="grid gap-x-8 gap-y-3 border-t border-primary-foreground/15 pt-6 sm:grid-cols-2 lg:grid-cols-4">
+              {locationLinks.map((link) => (
+                <li key={link.to}>
+                  <Link to={link.to} className={footerLinkClass}>{link.label}</Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </details>
 
-        {/* Brand block + crisis line */}
-        <div className="border-t border-border pt-6 mb-6 grid gap-4 md:grid-cols-2 items-center">
-          <div>
-            <Link to="/" className="font-display text-lg font-semibold tracking-tight">
-              InnerSpark <span className="text-primary">Africa</span>
-            </Link>
-            <p className="text-xs text-muted-foreground mt-1 max-w-md leading-relaxed">
-              Africa's Most Accessible Mental Wellness Platform — connecting individuals, organisations and communities to licensed therapists and self-care tools across the continent.
-            </p>
-          </div>
+        <div className="flex flex-col gap-5 border-t border-primary-foreground/20 px-7 py-5 sm:px-10 md:flex-row md:items-center md:justify-between lg:px-12">
           <a
             href="https://wa.me/256792085773?text=I%20need%20urgent%20mental%20health%20support"
             target="_blank"
             rel="noopener noreferrer"
-            className="md:justify-self-end inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
+            className="inline-flex items-center gap-2 text-sm font-semibold hover:underline"
           >
-            <MessageCircle className="w-4 h-4" />
+            <MessageCircle className="h-4 w-4" aria-hidden="true" />
             Need urgent help? WhatsApp +256 792 085 773
           </a>
+          <div className="flex flex-wrap gap-2">
+            <a
+              href="https://play.google.com/store/apps/details?id=com.innersparkafrica.app&hl=en"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Get the InnerSpark app on Google Play"
+              className="inline-flex items-center gap-2 rounded-lg bg-primary-foreground px-3 py-2 text-xs font-semibold text-primary transition-opacity hover:opacity-90"
+            >
+              Google Play
+            </a>
+            <Link
+              to="/app-coming-soon"
+              aria-label="InnerSpark app details"
+              className="inline-flex items-center rounded-lg border border-primary-foreground/30 px-3 py-2 text-xs font-semibold transition-colors hover:bg-primary-foreground/10"
+            >
+              App details
+            </Link>
+          </div>
         </div>
 
-        <div className="border-t border-border pt-6 pb-6">
-          <img
-            src={dataProtectionLogo.url}
-            alt="Personal Data Protection Office"
-            width={263}
-            height={149}
-            loading="lazy"
-            className="h-auto w-48 max-w-full"
-          />
-        </div>
-
-        {/* Bottom Bar */}
-        <div className="border-t border-border pt-6 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-muted-foreground">
+        <div className="flex flex-col gap-4 border-t border-primary-foreground/20 px-7 py-5 text-xs text-primary-foreground/75 sm:px-10 md:flex-row md:items-center md:justify-between lg:px-12">
           <p>&copy; {new Date().getFullYear()} InnerSpark Africa. All rights reserved.</p>
-          <div className="flex items-center gap-5 flex-wrap justify-center">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
             <LanguageSelector variant="footer" />
-            <Link to="/privacy-policy" className="hover:text-primary transition-colors">Privacy</Link>
-            <Link to="/terms-of-service" className="hover:text-primary transition-colors">Terms</Link>
-            <Link to="/cookie-policy" className="hover:text-primary transition-colors">Cookies</Link>
-            <Link to="/account-deletion" className="hover:text-primary transition-colors">Account Deletion</Link>
+            <Link to="/privacy-policy" className="hover:text-primary-foreground">Privacy</Link>
+            <Link to="/terms-of-service" className="hover:text-primary-foreground">Terms</Link>
+            <Link to="/cookie-policy" className="hover:text-primary-foreground">Cookies</Link>
+            <Link to="/account-deletion" className="hover:text-primary-foreground">Account Deletion</Link>
           </div>
         </div>
       </div>
