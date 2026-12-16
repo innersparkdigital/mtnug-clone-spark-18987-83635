@@ -153,7 +153,10 @@ const Footer = () => {
               </li>
               <li className="flex items-start gap-3">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                <span className="leading-6">National ICT Innovation Hub, Nakawa, Kampala, Uganda</span>
+                <address className="not-italic leading-6">
+                  <span className="block font-semibold text-primary-foreground">Innerspark Recovery Limited.</span>
+                  National ICT Innovation Hub Nakawa, Plot 19-21 Port Bell Road, P.O Box 202006, Nakawa, Uganda
+                </address>
               </li>
             </ul>
 

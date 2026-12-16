@@ -6,3 +6,6 @@
 
 # Hero media
 - Keep hero video URLs in the shared `src/lib/heroVideos.ts` module using asset-pointer imports, so homepage and country/segment heroes use working hosted media rather than unavailable public-file URLs.
+
+# Reach map
+- Keep geographic outlines local in `src/assets/maps/worldPaths.ts` and render the reach section through the shared homepage layout; this avoids external map requests and keeps country pages consistent.
