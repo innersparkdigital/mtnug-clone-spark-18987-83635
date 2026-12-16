@@ -2,6 +2,7 @@ import { Facebook, Twitter, Instagram, Youtube, Linkedin, Mail, Phone, MapPin, M
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { LanguageSelector } from "@/components/LanguageSelector";
+import dataProtectionLogo from "@/assets/compliance/personal-data-protection-office.png.asset.json";
 
 const Footer = () => {
   return (
@@ -204,6 +205,17 @@ const Footer = () => {
             <MessageCircle className="w-4 h-4" />
             Need urgent help? WhatsApp +256 792 085 773
           </a>
+        </div>
+
+        <div className="border-t border-border pt-6 pb-6">
+          <img
+            src={dataProtectionLogo.url}
+            alt="Personal Data Protection Office"
+            width={263}
+            height={149}
+            loading="lazy"
+            className="h-auto w-48 max-w-full"
+          />
         </div>
 
         {/* Bottom Bar */}
