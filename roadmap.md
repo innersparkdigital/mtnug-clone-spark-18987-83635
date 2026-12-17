@@ -6,7 +6,8 @@
 # Footer and international reach
 - [x] Add the approved company name and full postal address to the footer.
 - [x] Replace the monthly impact counters with an InnerSpark Africa/world map section.
-- [ ] Verify the footer, map switching and country links on desktop and phone.
+- [x] Verify the footer, map switching and country links on desktop and phone.
+- [x] Show the uploaded round flag images in the reach section.
 # Homepage layout across international pages
 - [x] Reuse the complete homepage section order on every requested country and audience page.
 - [x] Localize chat, video and support-group prices and payment wording for each market.
