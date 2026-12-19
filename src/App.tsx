@@ -124,7 +124,7 @@ const DoctorRefer = lazy(() => import("./pages/professionals/DoctorRefer"));
 const SpecialistProfile = lazy(() => import("./pages/SpecialistProfile"));
 import ScrollToTop from "./components/ScrollToTop";
 const AIChatWidget = lazy(() => import("./components/AIChatWidget"));
-const FloatingWhatsApp = lazy(() => import("./components/FloatingWhatsApp"));
+const TherapistReviewPopup = lazy(() => import("./components/TherapistReviewPopup"));
 const WhisperFloatingWidget = lazy(() => import("./components/WhisperFloatingWidget"));
 const GlobalBookingModal = lazy(() => import("./components/GlobalBookingModal"));
 import DeferredMount from "./components/DeferredMount";
@@ -240,7 +240,7 @@ const App = () => (
                   <HideOnAmaniPages>
                     <AIChatWidget />
                     <WhisperFloatingWidget />
-                    <FloatingWhatsApp />
+                    <TherapistReviewPopup />
                   </HideOnAmaniPages>
                 </DeferredMount>
                 <GlobalBookingModal />

@@ -6,7 +6,7 @@ import { trackGadsWhatsAppClick } from "@/lib/gadsTracking";
 const WA_URL = "https://wa.me/256792085773?text=Hello%20InnerSpark%2C%20I%27d%20like%20to%20talk%20to%20someone";
 const DISMISS_KEY = "wa_popup_dismissed";
 
-const FloatingWhatsApp = () => {
+const FloatingWhatsApp = ({ hideInvitation = false }: { hideInvitation?: boolean }) => {
   const [showPopup, setShowPopup] = useState(false);
 
   useEffect(() => {
@@ -22,7 +22,7 @@ const FloatingWhatsApp = () => {
 
   return (
     <div className="fixed bottom-6 left-6 z-50 flex flex-col items-start gap-2 max-md:bottom-24 max-md:left-4">
-      {showPopup && (
+      {showPopup && !hideInvitation && (
         <div role="dialog" aria-label="Chat with us on WhatsApp" className="relative w-64 rounded-2xl bg-background border border-border shadow-xl p-4 animate-in fade-in slide-in-from-bottom-2">
           <button onClick={dismiss} aria-label="Close" className="absolute top-2 right-2 text-muted-foreground hover:text-foreground">
             <X className="w-4 h-4" />

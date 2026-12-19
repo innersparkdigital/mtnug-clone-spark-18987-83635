@@ -1,3 +1,7 @@
+# Therapist review popup
+- [x] Add a dismissible popup using only genuine positive public therapist reviews.
+- [x] Verify eligibility rules, booking links, dismissal and phone placement.
+
 # SEO correction
 - [ ] Give every sitemap-listed public page unique raw HTML metadata, including all Mind-Check tests.
 - [ ] Ensure every published article and the blog listing prerender reliably.
