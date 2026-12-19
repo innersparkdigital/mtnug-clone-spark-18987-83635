@@ -14,6 +14,18 @@ export default function TherapistReviewPopup() {
   const [visible, setVisible] = useState(false);
   const [index, setIndex] = useState(0);
   const [shown, setShown] = useState(0);
+  const [cookieBannerHeight, setCookieBannerHeight] = useState(0);
+  useEffect(() => {
+    const update = () => {
+      const banner = document.querySelector<HTMLElement>("[data-cookie-banner]");
+      setCookieBannerHeight(banner?.getBoundingClientRect().height ?? 0);
+    };
+    const observer = new MutationObserver(update);
+    observer.observe(document.body, { childList: true, subtree: true });
+    window.addEventListener("resize", update);
+    update();
+    return () => { observer.disconnect(); window.removeEventListener("resize", update); };
+  }, []);
   const { data: reviews = [] } = useQuery({
     queryKey: ["positive-public-therapist-reviews"],
     enabled: allowed && !dismissed,
@@ -54,7 +66,7 @@ export default function TherapistReviewPopup() {
   return <>
     <FloatingWhatsApp hideInvitation={showCard} />
     {showCard && review.specialists && (
-      <aside aria-label="Client therapist review" className="fixed bottom-28 left-6 z-40 w-[360px] max-w-[calc(100vw-2rem)] rounded-2xl border border-border bg-card p-4 text-card-foreground shadow-xl max-md:bottom-64 max-md:left-4">
+      <aside aria-label="Client therapist review" style={cookieBannerHeight ? { bottom: cookieBannerHeight + 16 } : undefined} className="fixed bottom-28 left-6 z-40 w-[360px] max-w-[calc(100vw-2rem)] rounded-2xl border border-border bg-card p-4 text-card-foreground shadow-xl max-md:bottom-64 max-md:left-4">
         <button type="button" onClick={close} aria-label="Dismiss therapist review" className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <X className="h-4 w-4" />
         </button>
