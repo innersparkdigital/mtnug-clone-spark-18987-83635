@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import React, { createContext, useContext, useEffect, ReactNode } from "react";
 
 export type Language = "en" | "fr" | "sw" | "pt";
 
@@ -16,12 +16,6 @@ export const languages: LanguageOption[] = [
   { code: "pt", name: "Portuguese", nativeName: "Português", flag: "🇵🇹" },
 ];
 
-interface TranslationCache {
-  [key: string]: {
-    [lang: string]: string;
-  };
-}
-
 interface LanguageContextType {
   language: Language;
   setLanguage: (lang: Language) => void;
@@ -36,146 +30,27 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 const CACHE_KEY = "innerspark_translations";
 const LANGUAGE_KEY = "innerspark_language";
 
+// Visitors change language with the Google Translate selector, which translates
+// the whole page in the browser. This provider therefore always serves the
+// original English text and never calls a paid translation service.
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguageState] = useState<Language>(() => {
-    const saved = localStorage.getItem(LANGUAGE_KEY);
-    return (saved as Language) || "en";
-  });
-  const [cache, setCache] = useState<TranslationCache>(() => {
-    try {
-      const saved = localStorage.getItem(CACHE_KEY);
-      return saved ? JSON.parse(saved) : {};
-    } catch {
-      return {};
-    }
-  });
-  const [isTranslating, setIsTranslating] = useState(false);
-
-  const currentLanguage = languages.find((l) => l.code === language) || languages[0];
+  const language: Language = "en";
+  const currentLanguage = languages[0];
 
   useEffect(() => {
-    localStorage.setItem(LANGUAGE_KEY, language);
-  }, [language]);
-
-  useEffect(() => {
+    // Clear what the retired built-in translator left in the browser.
     try {
-      localStorage.setItem(CACHE_KEY, JSON.stringify(cache));
-    } catch {
-      // Cache might be too large, clear it
+      localStorage.removeItem(LANGUAGE_KEY);
       localStorage.removeItem(CACHE_KEY);
+    } catch {
+      /* storage unavailable */
     }
-  }, [cache]);
+  }, []);
 
-  const setLanguage = (lang: Language) => {
-    setLanguageState(lang);
-  };
-
-  const translate = async (text: string): Promise<string> => {
-    if (language === "en" || !text.trim()) return text;
-
-    // Check cache
-    const cacheKey = text.trim().toLowerCase();
-    if (cache[cacheKey]?.[language]) {
-      return cache[cacheKey][language];
-    }
-
-    setIsTranslating(true);
-    try {
-      const response = await fetch(
-        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/translate`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
-          },
-          body: JSON.stringify({ text, targetLang: language }),
-        }
-      );
-
-      if (!response.ok) throw new Error("Translation failed");
-
-      const { translation } = await response.json();
-
-      // Update cache
-      setCache((prev) => ({
-        ...prev,
-        [cacheKey]: {
-          ...prev[cacheKey],
-          [language]: translation,
-        },
-      }));
-
-      return translation;
-    } catch (error) {
-      console.error("Translation error:", error);
-      return text;
-    } finally {
-      setIsTranslating(false);
-    }
-  };
-
-  const translateBatch = async (texts: string[]): Promise<string[]> => {
-    if (language === "en") return texts;
-
-    const results: string[] = [];
-    const toTranslate: { index: number; text: string }[] = [];
-
-    // Check cache first
-    texts.forEach((text, index) => {
-      const cacheKey = text.trim().toLowerCase();
-      if (cache[cacheKey]?.[language]) {
-        results[index] = cache[cacheKey][language];
-      } else {
-        results[index] = text;
-        toTranslate.push({ index, text });
-      }
-    });
-
-    if (toTranslate.length === 0) return results;
-
-    setIsTranslating(true);
-    try {
-      const response = await fetch(
-        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/translate`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
-          },
-          body: JSON.stringify({
-            texts: toTranslate.map((t) => t.text),
-            targetLang: language,
-          }),
-        }
-      );
-
-      if (!response.ok) throw new Error("Translation failed");
-
-      const { translations } = await response.json();
-
-      // Update results and cache
-      const newCache = { ...cache };
-      toTranslate.forEach(({ index, text }, i) => {
-        const translated = translations[i] || text;
-        results[index] = translated;
-        const cacheKey = text.trim().toLowerCase();
-        newCache[cacheKey] = {
-          ...newCache[cacheKey],
-          [language]: translated,
-        };
-      });
-      setCache(newCache);
-
-      return results;
-    } catch (error) {
-      console.error("Batch translation error:", error);
-      return results;
-    } finally {
-      setIsTranslating(false);
-    }
-  };
+  const setLanguage = (_lang: Language) => {};
+  const translate = async (text: string): Promise<string> => text;
+  const translateBatch = async (texts: string[]): Promise<string[]> => texts;
+  const isTranslating = false;
 
   return (
     <LanguageContext.Provider
