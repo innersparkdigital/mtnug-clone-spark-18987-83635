@@ -10,7 +10,6 @@ import TrustStatsBar from "@/components/TrustStatsBar";
 import HowItWorksSimple from "@/components/home/HowItWorksSimple";
 import ConcernsSection from "@/components/ConcernsSection";
 import TherapistShowcase from "@/components/TherapistShowcase";
-import WhyInnerSpark from "@/components/home/WhyInnerSpark";
 import BuiltForAfrica from "@/components/home/BuiltForAfrica";
 import ImpactCounter from "@/components/home/ImpactCounter";
 import TestimonialsSection from "@/components/TestimonialsSection";
@@ -38,7 +37,6 @@ export default function HomepageLayout({ market, localContent, banner }: Homepag
     hero: useSectionVisibility("hero_section"),
     how1: useSectionVisibility("how_it_works_simple"),
     concerns: useSectionVisibility("concerns_section"),
-    why: useSectionVisibility("why_innerspark"),
     africa: useSectionVisibility("built_for_africa"),
     who5: useSectionVisibility("who5_banner"),
     therapists: useSectionVisibility("therapist_showcase"),
@@ -62,7 +60,6 @@ export default function HomepageLayout({ market, localContent, banner }: Homepag
         {v.how1 && <HowItWorksSimple market={market} />}
         {v.concerns && <ConcernsSection />}
         {v.therapists && <TherapistShowcase market={market} />}
-        {v.why && <WhyInnerSpark market={market} />}
         {v.africa && <BuiltForAfrica market={market} />}
         {v.who5 && (
           <section className="py-8 bg-secondary/50 border-y border-border">
