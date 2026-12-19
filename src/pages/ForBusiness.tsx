@@ -113,6 +113,13 @@ const ForBusiness = () => {
     
     // Send confirmation email via Resend
     try {
+      // Save the enquiry first; the confirmation email is only sent for a saved enquiry.
+      await supabase.from('contact_submissions').insert({
+        name: formData.name || 'Business enquiry',
+        email: formData.email,
+        subject: 'Business enquiry',
+        message: `Company: ${formData.company || 'Not given'}`,
+      } as any);
       await supabase.functions.invoke('send-resend-email', {
         body: {
           type: 'business-inquiry',

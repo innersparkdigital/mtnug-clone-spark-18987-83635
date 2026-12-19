@@ -1,3 +1,4 @@
+import { csvSafeCell } from "@/lib/csv";
 import { useEffect, useState, useMemo, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -60,7 +61,8 @@ const EmailSegmentsTab = () => {
       if (c.email) results.push({ email: c.email, name: c.name || "", segment: "patients", source: "Contact Form", date: c.created_at });
     });
 
-    const { data: assessments } = await supabase.from("assessment_emails").select("email, created_at");
+    // Addresses and dates only; the Mind-Check results themselves stay behind the password check.
+    const { data: assessments } = await (supabase as any).rpc("admin_list_assessment_contact_emails");
     (assessments || []).forEach((a: any) => {
       if (a.email) results.push({ email: a.email, name: "", segment: "patients", source: "Assessment", date: a.created_at });
     });
@@ -129,7 +131,7 @@ const EmailSegmentsTab = () => {
     const data = filtered;
     const headers = ["Email", "Name", "Segment", "Source", "Date"];
     const rows = data.map(e => [e.email, e.name, e.segment, e.source, new Date(e.date).toLocaleDateString("en-GB")]);
-    const csv = [headers, ...rows].map(r => r.map(c => `"${c}"`).join(",")).join("\n");
+    const csv = [headers, ...rows].map(r => r.map(c => csvSafeCell(c)).join(",")).join("\n");
     const blob = new Blob([csv], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");

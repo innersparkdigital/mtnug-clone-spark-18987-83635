@@ -1,3 +1,4 @@
+import { csvSafeCell } from "@/lib/csv";
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -438,7 +439,7 @@ export const useMindCheckAnalytics = () => {
       e.email, e.test_type, e.severity_level || 'N/A', e.score?.toString() || 'N/A',
       e.source, e.device_type, new Date(e.created_at).toLocaleDateString(),
     ]);
-    const csv = [headers, ...rows].map(r => r.map(c => `"${c}"`).join(',')).join('\n');
+    const csv = [headers, ...rows].map(r => r.map(c => csvSafeCell(c)).join(',')).join('\n');
     const blob = new Blob([csv], { type: 'text/csv' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -458,7 +459,7 @@ export const useMindCheckAnalytics = () => {
       s.last_question_reached.toString(), s.total_questions.toString(),
       s.score?.toString() || '', s.max_score?.toString() || '', s.severity_level || '',
     ]);
-    const csv = [headers, ...rows].map(r => r.map(c => `"${c}"`).join(',')).join('\n');
+    const csv = [headers, ...rows].map(r => r.map(c => csvSafeCell(c)).join(',')).join('\n');
     const blob = new Blob([csv], { type: 'text/csv' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -481,7 +482,7 @@ export const useMindCheckAnalytics = () => {
       s.abandoned_at ? new Date(s.abandoned_at).toLocaleString() : '',
       s.score?.toString() || '', s.max_score?.toString() || '', s.severity_level || '',
     ]);
-    sections.push('=== ASSESSMENT SESSIONS ===\n' + [sHeaders, ...sRows].map(r => r.map(c => `"${c}"`).join(',')).join('\n'));
+    sections.push('=== ASSESSMENT SESSIONS ===\n' + [sHeaders, ...sRows].map(r => r.map(c => csvSafeCell(c)).join(',')).join('\n'));
     
     // WHO-5 Sessions
     const wHeaders = ['Session ID', 'Source', 'Device', 'Started', 'Completed', 'Raw Score', 'Percentage', 'Wellbeing Level', 'Time (s)'];
@@ -492,7 +493,7 @@ export const useMindCheckAnalytics = () => {
       s.raw_score?.toString() || '', s.percentage_score?.toString() || '',
       s.wellbeing_level || '', s.time_taken_seconds?.toString() || '',
     ]);
-    sections.push('\n\n=== WHO-5 SESSIONS ===\n' + [wHeaders, ...wRows].map(r => r.map(c => `"${c}"`).join(',')).join('\n'));
+    sections.push('\n\n=== WHO-5 SESSIONS ===\n' + [wHeaders, ...wRows].map(r => r.map(c => csvSafeCell(c)).join(',')).join('\n'));
     
     // Emails
     const eHeaders = ['Email', 'Test Type', 'Severity', 'Score', 'Source', 'Device', 'Date'];
@@ -500,12 +501,12 @@ export const useMindCheckAnalytics = () => {
       e.email, e.test_type, e.severity_level || '', e.score?.toString() || '',
       e.source, e.device_type, new Date(e.created_at).toLocaleDateString(),
     ]);
-    sections.push('\n\n=== COLLECTED EMAILS ===\n' + [eHeaders, ...eRows].map(r => r.map(c => `"${c}"`).join(',')).join('\n'));
+    sections.push('\n\n=== COLLECTED EMAILS ===\n' + [eHeaders, ...eRows].map(r => r.map(c => csvSafeCell(c)).join(',')).join('\n'));
     
     // Visits
     const vHeaders = ['Session ID', 'Source', 'Device', 'Visited At'];
     const vRows = visits.map(v => [v.session_id, v.source, v.device_type, new Date(v.visited_at).toLocaleString()]);
-    sections.push('\n\n=== PAGE VISITS ===\n' + [vHeaders, ...vRows].map(r => r.map(c => `"${c}"`).join(',')).join('\n'));
+    sections.push('\n\n=== PAGE VISITS ===\n' + [vHeaders, ...vRows].map(r => r.map(c => csvSafeCell(c)).join(',')).join('\n'));
     
     return sections.join('');
   }, [sessions, emails, visits, who5Sessions]);

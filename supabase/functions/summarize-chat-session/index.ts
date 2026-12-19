@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { requireRole, STAFF_ROLES, escapeHtml, isEmail } from "../_shared/authz.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -17,6 +18,8 @@ Examples:
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  const caller = await requireRole(req, STAFF_ROLES, corsHeaders);
+  if (caller instanceof Response) return caller;
 
   try {
     const { session_id } = await req.json();

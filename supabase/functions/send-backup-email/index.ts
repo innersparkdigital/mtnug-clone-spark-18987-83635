@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { escapeHtml, isEmail } from "../_shared/authz.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -54,6 +55,15 @@ Deno.serve(async (req) => {
 
     const { email, csvContent, totalSessions, totalEmails } = await req.json();
 
+    const ownAddress = (user.email || "").toLowerCase();
+    const wanted = String(email || "").trim().toLowerCase();
+    const allowedRecipient = isEmail(wanted) && (wanted === ownAddress || wanted.endsWith("@innersparkafrica.com"));
+    if (!allowedRecipient) {
+      return new Response(
+        JSON.stringify({ error: "Backups can only be sent to your own address or an @innersparkafrica.com address" }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
     if (!email || !email.includes("@")) {
       return new Response(
         JSON.stringify({ error: "Valid email address required" }),
@@ -66,7 +76,7 @@ Deno.serve(async (req) => {
 
     // Use the transactional email queue to send backup
     const payload = {
-      to: email,
+      to: wanted,
       subject: `Mind Check Analytics Backup - ${new Date().toLocaleDateString()}`,
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
@@ -80,15 +90,15 @@ Deno.serve(async (req) => {
             </tr>
             <tr>
               <td style="padding: 10px; border: 1px solid #e5e7eb;"><strong>Total Sessions</strong></td>
-              <td style="padding: 10px; border: 1px solid #e5e7eb;">${totalSessions || 0}</td>
+              <td style="padding: 10px; border: 1px solid #e5e7eb;">${Number(totalSessions) || 0}</td>
             </tr>
             <tr style="background: #f3f4f6;">
               <td style="padding: 10px; border: 1px solid #e5e7eb;"><strong>Total Emails Collected</strong></td>
-              <td style="padding: 10px; border: 1px solid #e5e7eb;">${totalEmails || 0}</td>
+              <td style="padding: 10px; border: 1px solid #e5e7eb;">${Number(totalEmails) || 0}</td>
             </tr>
           </table>
           <p>The full CSV backup data is included below. Copy and save as a .csv file:</p>
-          <pre style="background: #f3f4f6; padding: 15px; border-radius: 8px; font-size: 11px; overflow-x: auto; max-height: 400px; white-space: pre-wrap;">${csvContent?.substring(0, 50000) || "No data"}</pre>
+          <pre style="background: #f3f4f6; padding: 15px; border-radius: 8px; font-size: 11px; overflow-x: auto; max-height: 400px; white-space: pre-wrap;">${escapeHtml(String(csvContent || "").substring(0, 50000)) || "No data"}</pre>
           <hr style="border: 1px solid #e5e7eb; margin: 20px 0;" />
           <p style="color: #6b7280; font-size: 12px;">This is an automated backup from InnerSpark Africa Mind Check Analytics.</p>
         </div>

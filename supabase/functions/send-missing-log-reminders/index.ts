@@ -4,6 +4,7 @@
 // Sends a digest email to admin with pre-filled wa.me links per therapist.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { authenticateCronRequest } from "../_shared/cron-auth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -26,6 +27,9 @@ function normPhone(raw: string): string {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  // Only the scheduler may run this job.
+  const cronDenied = authenticateCronRequest(req);
+  if (cronDenied) return cronDenied;
   try {
     const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 

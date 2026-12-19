@@ -1,3 +1,4 @@
+import { csvSafeCell } from "@/lib/csv";
 import { useState, useEffect, useMemo } from 'react';
 import { Helmet } from 'react-helmet';
 import { Link, useNavigate } from 'react-router-dom';
@@ -425,7 +426,7 @@ const CorporateAdmin = () => {
       'Check-in #', 'Check-in Date', 'Overall %', 'Risk Status',
       'Question #', 'Question', 'Domain', 'Answer', 'Score (/5)', 'Percent', 'Flag',
     ];
-    const esc = (v: any) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const esc = (v: any) => csvSafeCell(v);
     const rows: string[] = [];
     sortedEmployees.forEach(emp => {
       const empScreenings = screenings
@@ -474,7 +475,7 @@ const CorporateAdmin = () => {
   const exportAllCompanies = () => {
     if (companies.length === 0) return;
     const headers = ['Company', 'Industry', 'Contact Person', 'Contact Email', 'Contact Phone', 'Employee count', 'Created'];
-    const rows = companies.map(c => [c.name, c.industry || '', c.contact_person || '', c.contact_email || '', c.contact_phone || '', c.employee_count || '', new Date(c.created_at).toLocaleDateString('en-GB')].map(v => `"${v}"`).join(','));
+    const rows = companies.map(c => [c.name, c.industry || '', c.contact_person || '', c.contact_email || '', c.contact_phone || '', c.employee_count || '', new Date(c.created_at).toLocaleDateString('en-GB')].map(v => csvSafeCell(v)).join(','));
     const csv = [headers.join(','), ...rows].join('\n');
     const blob = new Blob([csv], { type: 'text/csv' });
     const url = URL.createObjectURL(blob);

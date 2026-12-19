@@ -4863,6 +4863,13 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      admin_list_assessment_contact_emails: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          created_at: string
+          email: string
+        }[]
+      }
       admin_list_client_referrals: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -5047,7 +5054,7 @@ export type Database = {
         Returns: boolean
       }
       complete_employee_screening: {
-        Args: { _employee_id: string; _gender?: string }
+        Args: { _employee_id: string; _gender?: string; _proof?: string }
         Returns: boolean
       }
       confirm_client_consent: { Args: { _token: string }; Returns: Json }
@@ -5147,6 +5154,10 @@ export type Database = {
       get_whisper_by_token: { Args: { _token: string }; Returns: Json }
       has_page_access: {
         Args: { _page_key: string; _user_id: string }
+        Returns: boolean
+      }
+      has_recent_password_check: {
+        Args: { _minutes?: number }
         Returns: boolean
       }
       has_role: {

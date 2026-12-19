@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0'
+import { sniffAudio } from '../_shared/uploads.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -60,14 +61,12 @@ Deno.serve(async (req) => {
     let replyAudioPath = whisper.reply_audio_path
     if (audio && audio instanceof File) {
       if (audio.size > 20 * 1024 * 1024) return jsonError('Reply audio too large', 400)
-      const mime = audio.type || 'audio/webm'
-      const ext = mime.includes('mp4') ? 'mp4'
-        : mime.includes('mpeg') ? 'mp3'
-        : mime.includes('ogg') ? 'ogg'
-        : mime.includes('wav') ? 'wav'
-        : 'webm'
-      const fileName = `replies/${whisperId}-${crypto.randomUUID()}.${ext}`
+      // Accept only real audio; the type comes from the file's own contents.
       const bytes = new Uint8Array(await audio.arrayBuffer())
+      const kind = sniffAudio(bytes)
+      if (!kind) return jsonError('Reply must be an audio recording', 400)
+      const mime = kind.mime
+      const fileName = `replies/${whisperId}-${crypto.randomUUID()}.${kind.ext}`
       const { error: upErr } = await admin.storage
         .from('whispers')
         .upload(fileName, bytes, { contentType: mime, upsert: false })
@@ -94,14 +93,11 @@ Deno.serve(async (req) => {
       return jsonError('Could not save reply', 500)
     }
 
-    // Build a signed URL to the audio so the recipient can listen straight from the email
-    let audioUrl: string | null = null
-    if (replyAudioPath) {
-      const { data: signed } = await admin.storage
-        .from('whispers')
-        .createSignedUrl(replyAudioPath, 60 * 60 * 24 * 7) // 7 days
-      audioUrl = signed?.signedUrl || null
-    }
+    // The email links to the reply page instead of to the audio file itself, so a
+    // reply that is later removed can no longer be played from an old email.
+    const audioUrl: string | null = replyAudioPath
+      ? `https://www.innersparkafrica.com/whisper/${whisper.public_token}`
+      : null
 
     // Notify user
     const replyUrl = `https://www.innersparkafrica.com/whisper/${whisper.public_token}`
@@ -149,11 +145,11 @@ function replyEmailHtml({ replyUrl, audioUrl, replyText, token }: { replyUrl: st
   const audioBlock = audioUrl ? `
         <p style="text-align:center;margin:24px 0">
           <a href="${audioUrl}" style="background:#0a4a8a;color:#fff;text-decoration:none;padding:14px 28px;border-radius:999px;font-weight:600;display:inline-block">
-            ▶ Play / download voice reply
+            ▶ Listen to your voice reply
           </a>
         </p>
         <p style="font-size:12px;color:#6b7280;text-align:center;margin:-8px 0 16px">
-          Tap the button above to listen on your phone. Link valid for 7 days.
+          Tap the button above to listen on your phone.
         </p>
       ` : ''
 

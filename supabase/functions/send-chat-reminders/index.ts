@@ -8,6 +8,7 @@
 // loop" delivery model (the site does not run a WhatsApp Business API).
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { authenticateCronRequest } from "../_shared/cron-auth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -69,6 +70,9 @@ function buildEmail(rows: Array<Record<string, unknown>>) {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  // Only the scheduler may run this job.
+  const cronDenied = authenticateCronRequest(req);
+  if (cronDenied) return cronDenied;
 
   try {
     const supabase = createClient(

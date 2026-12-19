@@ -160,12 +160,14 @@ const InvoiceDetailModal = ({ invoiceId, clients, onClose }: InvoiceDetailModalP
   };
 
   const handleDownloadPDF = () => {
+    // Everything typed into an invoice is shown as plain text in the preview window.
+    const h = (v: unknown) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
     const w = window.open('', '_blank', 'width=900,height=1100');
     if (!w) return;
     const LOGO = 'https://hnjpsvpudwwyzrrwzbpa.supabase.co/storage/v1/object/public/email-assets/logo.png';
     const FOOTER = 'https://hnjpsvpudwwyzrrwzbpa.supabase.co/storage/v1/object/public/email-assets/footer-banner.png';
-    const itemsHtml = items.map(it => `<tr><td style="padding:10px;border-bottom:1px solid #eee">${it.description}</td><td style="padding:10px;border-bottom:1px solid #eee;text-align:center">${it.quantity}</td><td style="padding:10px;border-bottom:1px solid #eee;text-align:right">UGX ${Number(it.unit_price).toLocaleString()}</td><td style="padding:10px;border-bottom:1px solid #eee;text-align:right;font-weight:600">UGX ${Number(it.total).toLocaleString()}</td></tr>`).join('');
-    w.document.write(`<!DOCTYPE html><html><head><title>Invoice ${invoice?.invoice_number}</title>
+    const itemsHtml = items.map(it => `<tr><td style="padding:10px;border-bottom:1px solid #eee">${h(it.description)}</td><td style="padding:10px;border-bottom:1px solid #eee;text-align:center">${h(it.quantity)}</td><td style="padding:10px;border-bottom:1px solid #eee;text-align:right">UGX ${Number(it.unit_price).toLocaleString()}</td><td style="padding:10px;border-bottom:1px solid #eee;text-align:right;font-weight:600">UGX ${Number(it.total).toLocaleString()}</td></tr>`).join('');
+    w.document.write(`<!DOCTYPE html><html><head><title>Invoice ${h(invoice?.invoice_number)}</title>
       <style>
         @page { size: A4; margin: 15mm }
         @media print { .no-print { display:none } body { padding:0 } }
@@ -207,30 +209,30 @@ const InvoiceDetailModal = ({ invoiceId, clients, onClose }: InvoiceDetailModalP
         </div>
         <div class="invmeta">
           <h1>INVOICE</h1>
-          <p><strong>${invoice?.invoice_number}</strong></p>
+          <p><strong>${h(invoice?.invoice_number)}</strong></p>
           <p>Issued: ${new Date(invoice?.issue_date).toLocaleDateString('en-UG')}</p>
           <p>Due: ${new Date(invoice?.due_date).toLocaleDateString('en-UG')}</p>
-          <p>Status: <strong style="text-transform:uppercase">${invoice?.status?.replace('_',' ')}</strong></p>
+          <p>Status: <strong style="text-transform:uppercase">${h(invoice?.status?.replace('_',' '))}</strong></p>
         </div>
       </div>
       <div class="billto">
         <h3>Bill To</h3>
-        <p style="margin:0;font-weight:600">${client?.company_name || 'N/A'}</p>
-        <p style="margin:4px 0 0;font-size:13px;color:#555">${client?.contact_person || ''}${client?.email ? ' • ' + client.email : ''}${client?.phone ? ' • ' + client.phone : ''}</p>
+        <p style="margin:0;font-weight:600">${h(client?.company_name || 'N/A')}</p>
+        <p style="margin:4px 0 0;font-size:13px;color:#555">${h(client?.contact_person || '')}${client?.email ? ' • ' + h(client.email) : ''}${client?.phone ? ' • ' + h(client.phone) : ''}</p>
       </div>
       <table><thead><tr><th>Description</th><th style="text-align:center;width:60px">Qty</th><th style="text-align:right">Unit Price</th><th style="text-align:right">Total</th></tr></thead><tbody>${itemsHtml || '<tr><td colspan="4" style="padding:20px;text-align:center;color:#999">No items</td></tr>'}</tbody></table>
       <table class="totals">
         <tr><td>Subtotal</td><td style="text-align:right">UGX ${Number(invoice?.subtotal).toLocaleString()}</td></tr>
-        ${Number(invoice?.tax_amount) > 0 ? `<tr><td>Tax (${invoice?.tax_rate}%)</td><td style="text-align:right">UGX ${Number(invoice?.tax_amount).toLocaleString()}</td></tr>` : ''}
+        ${Number(invoice?.tax_amount) > 0 ? `<tr><td>Tax (${h(invoice?.tax_rate)}%)</td><td style="text-align:right">UGX ${Number(invoice?.tax_amount).toLocaleString()}</td></tr>` : ''}
         <tr class="grand"><td>TOTAL</td><td style="text-align:right">UGX ${Number(invoice?.total_amount).toLocaleString()}</td></tr>
         <tr><td>Paid</td><td style="text-align:right">UGX ${Number(invoice?.amount_paid).toLocaleString()}</td></tr>
         <tr><td style="color:#d97706;font-weight:700">Balance Due</td><td style="text-align:right;color:#d97706;font-weight:700">UGX ${Number(invoice?.balance_due).toLocaleString()}</td></tr>
       </table>
       <div class="pay-box">
         <p style="margin:0 0 4px;font-weight:600;color:#92400e">💳 Payment Instructions</p>
-        <p style="margin:0;font-size:13px;line-height:1.5">${(invoice?.payment_instructions || '').replace(/\n/g,'<br/>')}</p>
+        <p style="margin:0;font-size:13px;line-height:1.5">${h(invoice?.payment_instructions || '').replace(/\n/g,'<br/>')}</p>
       </div>
-      ${invoice?.notes ? `<p style="font-size:13px;color:#555"><strong>Notes:</strong> ${invoice.notes}</p>` : ''}
+      ${invoice?.notes ? `<p style="font-size:13px;color:#555"><strong>Notes:</strong> ${h(invoice.notes)}</p>` : ''}
       <div class="footer-banner"><img src="${FOOTER}" alt="InnerSpark Africa"/></div>
       <p class="small">Thank you for choosing InnerSpark Africa. www.innersparkafrica.com</p>
       </body></html>`);

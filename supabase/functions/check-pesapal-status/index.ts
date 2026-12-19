@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+import { pesapalStatus, isTrackingId } from "../_shared/pesapal.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -14,45 +15,20 @@ serve(async (req) => {
 
   try {
     const { orderTrackingId } = await req.json();
-    if (!orderTrackingId) {
+    if (!isTrackingId(orderTrackingId)) {
       throw new Error("orderTrackingId is required");
     }
-
-    // Get auth token
-    const consumerKey = Deno.env.get("PESAPAL_CONSUMER_KEY");
-    const consumerSecret = Deno.env.get("PESAPAL_CONSUMER_SECRET");
-    if (!consumerKey || !consumerSecret) {
-      throw new Error("PesaPal credentials not configured");
-    }
-
-    const authRes = await fetch(`${PESAPAL_BASE_URL}/api/Auth/RequestToken`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ consumer_key: consumerKey, consumer_secret: consumerSecret }),
-    });
-    const authData = await authRes.json();
-    if (!authRes.ok) throw new Error(`Auth failed: ${JSON.stringify(authData)}`);
-
-    // Check transaction status
-    const statusRes = await fetch(
-      `${PESAPAL_BASE_URL}/api/Transactions/GetTransactionStatus?orderTrackingId=${orderTrackingId}`,
-      {
-        method: "GET",
-        headers: {
-          Accept: "application/json",
-          Authorization: `Bearer ${authData.token}`,
-        },
-      }
-    );
-    const statusData = await statusRes.json();
+    // Return only the outcome, never the provider's full record (payer details stay private).
+    const full = await pesapalStatus(orderTrackingId);
+    const statusData = { payment_status_description: full.payment_status_description, status_code: full.status_code };
 
     return new Response(JSON.stringify(statusData), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
       status: 200,
     });
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : String(error);
-    return new Response(JSON.stringify({ error: errorMessage }), {
+    console.error('check-pesapal-status error', error instanceof Error ? error.message : 'unknown');
+    return new Response(JSON.stringify({ error: 'Could not check the payment' }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
       status: 500,
     });

@@ -1,3 +1,4 @@
+import { csvSafeCell } from "@/lib/csv";
 import * as XLSX from 'xlsx';
 import jsPDF from 'jspdf';
 
@@ -78,10 +79,7 @@ export const exportCSV = (rows: Record<string, any>[], filename: string) => {
     return;
   }
   const headers = Object.keys(rows[0]);
-  const escape = (val: any) => {
-    const s = val === null || val === undefined ? '' : String(val);
-    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-  };
+  const escape = (val: any) => csvSafeCell(val);
   const csv = [
     headers.join(','),
     ...rows.map(r => headers.map(h => escape(r[h])).join(',')),

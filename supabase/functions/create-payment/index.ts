@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
+import { isTrustedOrigin } from "../_shared/authz.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -29,19 +30,18 @@ serve(async (req) => {
       throw new Error("Customer email or name is required");
     }
 
-    logStep("Request parsed", { customerEmail, customerName, returnPath });
+    logStep("Request parsed", { hasEmail: !!customerEmail, returnPath: typeof returnPath === "string" ? returnPath.slice(0, 80) : null });
+
+    // After paying, people are only ever sent back to our own site.
+    const requestOrigin = req.headers.get("origin");
+    const baseUrl = isTrustedOrigin(requestOrigin) ? requestOrigin! : "https://www.innersparkafrica.com";
+    const safePath = (fallback: string) =>
+      typeof returnPath === "string" && /^\/[A-Za-z0-9\-_/]*$/.test(returnPath) && !returnPath.startsWith("//") ? returnPath : fallback;
 
     const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
 
-    // Check if customer already exists
-    let customerId: string | undefined;
-    if (customerEmail) {
-      const customers = await stripe.customers.list({ email: customerEmail, limit: 1 });
-      if (customers.data.length > 0) {
-        customerId = customers.data[0].id;
-        logStep("Existing customer found", { customerId });
-      }
-    }
+    // We never attach a checkout to an existing customer record chosen by email alone.
+    const customerId: string | undefined = undefined;
 
     // Build metadata from booking details
     const metadata: Record<string, string> = {};
@@ -68,11 +68,11 @@ serve(async (req) => {
       ],
       mode: "payment",
       metadata,
-      success_url: `${req.headers.get("origin")}${returnPath || '/payment-success'}?payment=success&session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${req.headers.get("origin")}${returnPath || '/payment-canceled'}?payment=canceled`,
+      success_url: `${baseUrl}${safePath('/payment-success')}?payment=success&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${baseUrl}${safePath('/payment-canceled')}?payment=canceled`,
     });
 
-    logStep("Checkout session created", { sessionId: session.id, url: session.url });
+    logStep("Checkout session created", { sessionId: session.id });
 
     return new Response(JSON.stringify({ url: session.url }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },

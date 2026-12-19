@@ -26,6 +26,16 @@ serve(async (req) => {
       throw new Error("LOVABLE_API_KEY is not configured");
     }
 
+    // Only the site's own languages, and only page-sized amounts of text.
+    if (typeof targetLang !== "string" || !languageNames[targetLang] || targetLang === "en") {
+      return new Response(JSON.stringify({ error: "Unsupported language" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+    if (texts !== undefined && (!Array.isArray(texts) || texts.length > 80 || texts.some((t: unknown) => typeof t !== "string" || t.length > 2000) || texts.join("").length > 20000)) {
+      return new Response(JSON.stringify({ error: "Too much text to translate" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+    if (text !== undefined && (typeof text !== "string" || text.length > 5000)) {
+      return new Response(JSON.stringify({ error: "Too much text to translate" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
     const targetLanguage = languageNames[targetLang] || "English";
 
     // Handle batch translation

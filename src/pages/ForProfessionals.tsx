@@ -71,6 +71,14 @@ const ForProfessionals = () => {
     
     // Send confirmation email via Resend
     try {
+      // Save the application first; the confirmation email is only sent for a saved application.
+      await supabase.from('contact_submissions').insert({
+        name: formData.name || 'Professional application',
+        email: formData.email,
+        phone: formData.phone || null,
+        subject: 'Professional application',
+        message: `Specialty: ${formData.specialty || 'Not given'}`,
+      } as any);
       await supabase.functions.invoke('send-resend-email', {
         body: {
           type: 'professional-application',

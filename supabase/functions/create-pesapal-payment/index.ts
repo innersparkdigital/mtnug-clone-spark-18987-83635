@@ -1,9 +1,14 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+import { isTrustedOrigin } from "../_shared/authz.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
+
+// Prices are decided here, never by the request.
+const SESSION_PRICES_UGX: Record<string, number> = { chat: 30000, video: 75000, individual: 75000, teen: 75000, couples: 120000, group: 25000 };
+const SITE_URL = "https://www.innersparkafrica.com";
 
 const PESAPAL_BASE_URL = "https://pay.pesapal.com/v3";
 
@@ -77,30 +82,44 @@ serve(async (req) => {
       currency,
       description,
       callbackUrl,
+      sessionType,
     } = await req.json();
 
-    if (!customerName || !customerPhone || !amount) {
-      throw new Error("Missing required fields: customerName, customerPhone, amount");
+    if (!customerName || !customerPhone) {
+      throw new Error("Missing required fields: customerName, customerPhone");
     }
+    // The charge comes from our own price list. A session type picks the price; an
+    // amount is accepted only when it is exactly one of our published prices.
+    const allowedAmounts = new Set(Object.values(SESSION_PRICES_UGX));
+    const priceUgx = typeof sessionType === "string" && SESSION_PRICES_UGX[sessionType]
+      ? SESSION_PRICES_UGX[sessionType]
+      : (allowedAmounts.has(Number(amount)) && (!currency || currency === "UGX") ? Number(amount) : null);
+    if (!priceUgx) {
+      throw new Error("Unknown session price");
+    }
+    // People are only ever sent back to our own site after paying.
+    const requestedBase = typeof callbackUrl === "string" && isTrustedOrigin(callbackUrl) ? new URL(callbackUrl).origin : null;
+    const headerOrigin = req.headers.get("origin");
+    const returnBase = requestedBase || (isTrustedOrigin(headerOrigin) ? headerOrigin! : SITE_URL);
 
-    logStep("Request parsed", { customerName, amount, currency });
+    logStep("Request parsed", { amount: priceUgx });
 
     // Step 1: Get auth token
     const token = await getAuthToken();
 
     // Step 2: Register IPN callback
-    const ipnUrl = `${callbackUrl || req.headers.get("origin")}/payment-success`;
+    const ipnUrl = `${SITE_URL}/payment-success`;
     const ipnId = await registerIPN(token, ipnUrl);
 
     // Step 3: Submit order
-    const merchantReference = `INS-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
+    const merchantReference = `INS-${Date.now()}-${crypto.randomUUID().slice(0, 8)}`;
 
     const orderPayload = {
       id: merchantReference,
-      currency: currency || "UGX",
-      amount: Number(amount),
-      description: description || "InnerSpark Africa Therapy Session",
-      callback_url: `${callbackUrl || req.headers.get("origin")}/payment-success?merchant_reference=${merchantReference}`,
+      currency: "UGX",
+      amount: priceUgx,
+      description: String(description || "InnerSpark Africa Therapy Session").slice(0, 100),
+      callback_url: `${returnBase}/payment-success?merchant_reference=${merchantReference}`,
       notification_id: ipnId,
       billing_address: {
         email_address: customerEmail || "",

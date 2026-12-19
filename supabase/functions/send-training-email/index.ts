@@ -1,3 +1,4 @@
+import { requireRole, STAFF_ROLES, escapeHtml, isEmail } from "../_shared/authz.ts";
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -7,6 +8,8 @@ const handler = async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
+  const caller = await requireRole(req, STAFF_ROLES, corsHeaders);
+  if (caller instanceof Response) return caller;
 
   try {
     const {
@@ -21,7 +24,7 @@ const handler = async (req: Request): Promise<Response> => {
       facilitatorTitle,
     } = await req.json();
 
-    if (!recipientEmail || !recipientName) {
+    if (!isEmail(recipientEmail) || !recipientName) {
       return new Response(
         JSON.stringify({ error: "Missing required fields" }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
@@ -66,10 +69,11 @@ www.innersparkafrica.com
     const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 
     if (RESEND_API_KEY) {
-      const res = await fetch("https://api.resend.com/emails", {
+      const res = await fetch("https://connector-gateway.lovable.dev/resend/emails", {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${RESEND_API_KEY}`,
+          Authorization: `Bearer ${Deno.env.get("LOVABLE_API_KEY")}`,
+          "X-Connection-Api-Key": RESEND_API_KEY,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
@@ -86,7 +90,7 @@ www.innersparkafrica.com
       }
     } else {
       // Fallback: open WhatsApp with the info
-      console.log("No email API key configured. Email content:", emailBody);
+      console.log("No email API key configured; training email not sent.");
     }
 
     return new Response(

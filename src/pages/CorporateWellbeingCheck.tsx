@@ -358,8 +358,9 @@ const CorporateWellbeingCheck = () => {
       await supabase
         .rpc('complete_employee_screening', { 
           _employee_id: employee.id, 
-          _gender: selectedGender || null 
-        });
+          _gender: selectedGender || null,
+          _proof: searchParams.get('token') || accessCode.replace(/[^A-Za-z0-9]/g, '').toUpperCase(),
+        } as any);
 
       // Send branded private results email (non-blocking)
       if (employee.email) {

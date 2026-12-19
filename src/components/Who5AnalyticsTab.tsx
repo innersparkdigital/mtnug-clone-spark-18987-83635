@@ -1,3 +1,4 @@
+import { csvSafeCell } from "@/lib/csv";
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -167,7 +168,7 @@ const Who5AnalyticsTab = () => {
       s.raw_score?.toString() || '', s.percentage_score?.toString() || '',
       s.wellbeing_level || '', s.time_taken_seconds?.toString() || '',
     ]);
-    const csv = [headers, ...rows].map(r => r.map(c => `"${c}"`).join(',')).join('\n');
+    const csv = [headers, ...rows].map(r => r.map(c => csvSafeCell(c)).join(',')).join('\n');
     const blob = new Blob([csv], { type: 'text/csv' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a'); a.href = url;

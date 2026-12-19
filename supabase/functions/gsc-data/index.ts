@@ -60,7 +60,10 @@ Deno.serve(async (req) => {
 
     const body = await req.json().catch(() => ({}));
     const action = String(body.action || "overview");
-    const siteUrl = String(body.siteUrl || DEFAULT_SITE);
+    // Search Console may only be queried for our own site, never a caller-chosen one.
+    const ALLOWED_SITES = new Set([DEFAULT_SITE, "sc-domain:innersparkafrica.com", "https://www.innersparkafrica.com/", "https://innersparkafrica.com/"]);
+    const requestedSite = String(body.siteUrl || DEFAULT_SITE);
+    const siteUrl = ALLOWED_SITES.has(requestedSite) ? requestedSite : DEFAULT_SITE;
     const encodedSite = encodeURIComponent(siteUrl);
 
     // ---- list verified sites ----
@@ -113,6 +116,11 @@ Deno.serve(async (req) => {
     if (action === "inspect") {
       const inspectionUrl = String(body.url || "");
       if (!inspectionUrl) return json({ error: "url required" }, 400);
+      let inspectHost = "";
+      try { inspectHost = new URL(inspectionUrl).hostname; } catch { return json({ error: "Invalid url" }, 400); }
+      if (inspectHost !== "www.innersparkafrica.com" && inspectHost !== "innersparkafrica.com") {
+        return json({ error: "Only pages on innersparkafrica.com can be inspected" }, 400);
+      }
       const r = await gsc(`/v1/urlInspection/index:inspect`, {
         method: "POST",
         body: JSON.stringify({ inspectionUrl, siteUrl }),

@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { requireRole, STAFF_ROLES, escapeHtml, isEmail } from "../_shared/authz.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -7,6 +8,8 @@ const corsHeaders = {
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  const caller = await requireRole(req, STAFF_ROLES, corsHeaders);
+  if (caller instanceof Response) return caller;
 
   try {
     const body = await req.json();

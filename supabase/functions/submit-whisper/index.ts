@@ -1,4 +1,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0'
+import { escapeHtml } from '../_shared/authz.ts'
+import { sniffAudio } from '../_shared/uploads.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -26,7 +28,7 @@ Deno.serve(async (req) => {
     const replyChannel = (String(form.get('reply_channel') || 'whatsapp').toLowerCase() === 'email') ? 'email' : 'whatsapp'
     const audio = form.get('audio') as File | null
     const duration = Number(form.get('duration') || 0)
-    const language = String(form.get('language') || 'en')
+    const language = String(form.get('language') || 'en').replace(/[^A-Za-z-]/g, '').slice(0, 12) || 'en'
     const topicHint = String(form.get('topic_hint') || '').slice(0, 200)
 
     // Validation: require either WhatsApp number or email based on chosen channel
@@ -61,18 +63,19 @@ Deno.serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
     )
 
-    // Determine file extension
-    const mime = audio.type || 'audio/webm'
-    const ext = mime.includes('mp4') ? 'mp4'
-      : mime.includes('mpeg') ? 'mp3'
-      : mime.includes('ogg') ? 'ogg'
-      : mime.includes('wav') ? 'wav'
-      : 'webm'
+    // The file must really be an audio recording; its type is read from the file
+    // itself, not from what the sender says it is.
+    const bytes = new Uint8Array(await audio.arrayBuffer())
+    const kind = sniffAudio(bytes)
+    if (!kind) {
+      return jsonError('That file is not a supported audio recording.', 400)
+    }
+    const mime = kind.mime
+    const ext = kind.ext
 
     const folder = new Date().toISOString().slice(0, 10) // yyyy-mm-dd
     const fileName = `${folder}/user-${crypto.randomUUID()}.${ext}`
 
-    const bytes = new Uint8Array(await audio.arrayBuffer())
     const { error: upErr } = await supabase.storage
       .from('whispers')
       .upload(fileName, bytes, { contentType: mime, upsert: false })
@@ -125,7 +128,7 @@ Deno.serve(async (req) => {
     const fromLabel = whatsapp ? `WhatsApp ${whatsapp}` : (email || 'anonymous')
     sendEmail({
       to: ADMIN_EMAIL,
-      subject: `🎙️ New Whisper from ${fromLabel}`,
+      subject: `🎙️ New Whisper from ${fromLabel}`.replace(/[\r\n]+/g, ' ').slice(0, 150),
       html: adminEmailHtml(fromLabel, duration, topicHint, row.public_token),
     }).catch((e) => console.error('admin email failed', e))
 
@@ -227,10 +230,10 @@ function adminEmailHtml(email: string, duration: number, topic: string, token: s
   return `
     <div style="font-family:system-ui,Segoe UI,Arial,sans-serif;max-width:600px;margin:0 auto;padding:20px">
       <h2 style="color:#0a4a8a">🎙️ New Whisper received</h2>
-      <p><strong>From:</strong> ${email}</p>
-      <p><strong>Duration:</strong> ${duration ? duration + 's' : 'unknown'}</p>
-      <p><strong>Topic hint:</strong> ${topic || '—'}</p>
-      <p><strong>Token:</strong> ${token}</p>
+      <p><strong>From:</strong> ${escapeHtml(email)}</p>
+      <p><strong>Duration:</strong> ${Number(duration) ? Math.round(Number(duration)) + 's' : 'unknown'}</p>
+      <p><strong>Topic hint:</strong> ${escapeHtml(topic || '—')}</p>
+      <p><strong>Token:</strong> ${escapeHtml(token)}</p>
       <p style="margin-top:20px">
         <a href="https://www.innersparkafrica.com/learning/admin-dashboard?tab=whispers"
            style="background:#0a4a8a;color:#fff;text-decoration:none;padding:10px 20px;border-radius:8px">

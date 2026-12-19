@@ -1,3 +1,4 @@
+import { csvSafeCell } from "@/lib/csv";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -80,7 +81,7 @@ const ClientTrackingTab = () => {
   }, [clients, filter, search]);
 
   const exportCsv = () => {
-    const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const esc = (v: unknown) => csvSafeCell(v);
     const header = ["Client", "Country", "Status", "Sessions", "First session", "Last session", "Days since last session"];
     const lines = rows.map((c) => [c.full_name, c.country, c.status, c.sessions, c.first_session, c.last_session, c.days_since_last].map(esc).join(","));
     const blob = new Blob([[header.map(esc).join(","), ...lines].join("\n")], { type: "text/csv" });

@@ -1,3 +1,4 @@
+import { csvSafeCell } from "@/lib/csv";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -34,7 +35,7 @@ const formatKampalaTime = (iso: string) => {
   return `${shifted.toISOString().slice(0, 10)} ${shifted.toISOString().slice(11, 19)}+03:00`;
 };
 
-const csvCell = (value: unknown) => `"${String(value ?? "").replace(/"/g, '""')}"`;
+const csvCell = (value: unknown) => csvSafeCell(value);
 
 const AdminSalesTrackingTab = () => {
   const [rows, setRows] = useState<SalesLead[]>([]);

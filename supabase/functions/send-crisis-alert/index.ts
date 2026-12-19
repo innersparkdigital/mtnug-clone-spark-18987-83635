@@ -31,6 +31,27 @@ Deno.serve(async (req) => {
       .eq("id", feedbackId)
       .maybeSingle();
     if (!fb) return new Response(JSON.stringify({ error: "not found" }), { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    // Only a session the therapist actually marked at-risk or crisis can raise an alert,
+    // and each such session raises it once. A repeated or made-up request does nothing.
+    if (fb.progress_status !== "at_risk" && fb.progress_status !== "crisis_activated") {
+      return new Response(JSON.stringify({ ok: true, skipped: "not a crisis session" }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+    const { data: already } = await supabase
+      .from("safety_alerts")
+      .select("id")
+      .eq("payload->>feedback_id", fb.id)
+      .limit(1);
+    if (already && already.length > 0) {
+      return new Response(JSON.stringify({ ok: true, skipped: "already alerted" }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+    // Record the alert first so a second request for the same session cannot send again.
+    const { error: claimErr } = await supabase.from("safety_alerts").insert({
+      client_id: fb.client_id,
+      therapist_id: fb.therapist_id,
+      severity: fb.progress_status === "crisis_activated" ? "red" : "amber",
+      payload: { source: "session_log", feedback_id: fb.id, notes: fb.notes, next_appt: fb.next_appt_date } as never,
+    } as never);
+    if (claimErr) console.error("safety alert insert failed", claimErr.message);
 
     const { data: therapist } = await supabase.from("therapist_accounts").select("full_name, email, phone").eq("id", fb.therapist_id).maybeSingle();
     const { data: client } = await supabase.from("therapist_clients").select("full_name, phone, email, presenting_concern").eq("id", fb.client_id).maybeSingle();
@@ -48,7 +69,7 @@ Deno.serve(async (req) => {
           <p><strong>Client:</strong> ${esc(client?.full_name || "—")} · ${esc(client?.phone || client?.email || "no contact")}</p>
           <p><strong>Therapist:</strong> ${esc(therapist?.full_name || "—")} · ${esc(therapist?.email || "")}</p>
           <p><strong>Presenting concern:</strong> ${esc(client?.presenting_concern || "—")}</p>
-          <p><strong>Next appointment:</strong> ${esc(fb.next_appt_booked || "—")}${fb.next_appt_date ? ` (${fb.next_appt_date})` : ""}</p>
+          <p><strong>Next appointment:</strong> ${esc(fb.next_appt_booked || "—")}${fb.next_appt_date ? ` (${esc(String(fb.next_appt_date))})` : ""}</p>
           <p><strong>Homework given:</strong> ${fb.homework_given ? "Yes" : "No"}${fb.homework_text ? ` — ${esc(fb.homework_text)}` : ""}</p>
           <div style="margin-top:14px;padding:12px 14px;background:#f8fafc;border-left:3px solid ${color};border-radius:4px;">
             <div style="font-weight:600;font-size:12px;color:#64748b;text-transform:uppercase;letter-spacing:.5px;">Therapist notes</div>
@@ -62,29 +83,20 @@ Deno.serve(async (req) => {
 
     const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
-    const resp = await fetch(RESEND_API_KEY ? "https://api.resend.com/emails" : `${RESEND_GATEWAY_URL}/emails`, {
+    const resp = await fetch(`${RESEND_GATEWAY_URL}/emails`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        ...(RESEND_API_KEY
-          ? { Authorization: `Bearer ${RESEND_API_KEY}` }
-          : { Authorization: `Bearer ${LOVABLE_API_KEY}`, "X-Connection-Api-Key": Deno.env.get("RESEND_API_KEY") || "" }),
+        Authorization: `Bearer ${LOVABLE_API_KEY}`,
+        "X-Connection-Api-Key": RESEND_API_KEY || "",
       },
       body: JSON.stringify({ from: FROM, to: ADMIN_EMAILS, subject: `🚨 ${severity} — ${client?.full_name || "client"}`, html }),
     });
     if (!resp.ok) {
       const t = await resp.text();
-      console.error("crisis alert failed", resp.status, t);
-      return new Response(JSON.stringify({ error: t.slice(0, 300) }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      console.error("crisis alert failed", resp.status);
+      return new Response(JSON.stringify({ error: "Alert email failed" }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
-
-    // Also mirror into safety_alerts for the Safety tab
-    await supabase.from("safety_alerts").insert({
-      client_id: fb.client_id,
-      therapist_id: fb.therapist_id,
-      severity: fb.progress_status === "crisis_activated" ? "red" : "amber",
-      payload: { source: "session_log", feedback_id: fb.id, notes: fb.notes, next_appt: fb.next_appt_date } as never,
-    } as never);
 
     return new Response(JSON.stringify({ ok: true }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
   } catch (e) {

@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { escapeDeep } from "../_shared/authz.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -14,7 +15,9 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const payload = await req.json();
+    const rawPayload = await req.json();
+    // Everything typed into the form is shown as plain text in the email.
+    const payload = escapeDeep(rawPayload && typeof rawPayload === 'object' ? rawPayload : {}) as Record<string, any>;
     const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     const SUPABASE_URL = Deno.env.get("SUPABASE_URL");

@@ -1,6 +1,7 @@
 // Sends a branded referral-progression email to the referrer:
 // contacted -> booked -> paid -> reward_ready -> reward_claimed
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0'
+import { requireRole, STAFF_ROLES, escapeHtml, isEmail } from "../_shared/authz.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -53,6 +54,8 @@ const copyFor = (
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
+  const caller = await requireRole(req, ['admin'], corsHeaders)
+  if (caller instanceof Response) return caller
 
   try {
     const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY')
@@ -62,6 +65,8 @@ Deno.serve(async (req) => {
     const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
     const { conversion_id, stage } = await req.json()
     if (!conversion_id || !stage) return json({ error: 'conversion_id and stage are required' }, 400)
+    if (!['contacted', 'booked', 'paid', 'reward_ready', 'reward_claimed'].includes(stage)) return json({ error: 'Unknown stage' }, 400)
+    if (typeof conversion_id !== 'string' || !/^[0-9a-f-]{36}$/i.test(conversion_id)) return json({ error: 'Invalid conversion_id' }, 400)
 
     const { data: conv, error: cErr } = await supabase
       .from('referral_conversions')
@@ -82,8 +87,9 @@ Deno.serve(async (req) => {
     const reward = rewardAmount
       ? `${currency} ${rewardAmount.toLocaleString()}`
       : `${link.reward_percent || 5}% off your next session`
-    const who = conv.client_name || 'Someone'
-    const { subject, heading, body } = copyFor(stage, who, reward)
+    const whoRaw = String(conv.client_name || 'Someone').slice(0, 120)
+    const { subject } = copyFor(stage, whoRaw.replace(/[\r\n]+/g, ' '), reward)
+    const { heading, body } = copyFor(stage, escapeHtml(whoRaw), escapeHtml(reward))
 
     const html = `
       <div style="font-family:'Segoe UI',Arial,sans-serif;background:#f7f7fb;padding:24px;color:#222">
@@ -93,12 +99,12 @@ Deno.serve(async (req) => {
           </div>
           <div style="padding:24px">
             <h1 style="font-size:20px;margin:0 0 12px;color:#1a1a1a">${heading}</h1>
-            <p style="margin:0 0 12px;font-size:15px;line-height:1.6;color:#444">Hi ${link.referrer_name || 'there'},</p>
+            <p style="margin:0 0 12px;font-size:15px;line-height:1.6;color:#444">Hi ${escapeHtml(link.referrer_name || 'there')},</p>
             <p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#444">${body}</p>
             <div style="background:#f4f5fb;border-radius:8px;padding:16px;font-size:14px;color:#333">
-              <div><strong>Referral code:</strong> ${link.slug}</div>
-              <div><strong>Reward:</strong> ${reward}</div>
-              <div><strong>Status:</strong> ${String(stage).replace('_', ' ')}</div>
+              <div><strong>Referral code:</strong> ${escapeHtml(link.slug)}</div>
+              <div><strong>Reward:</strong> ${escapeHtml(reward)}</div>
+              <div><strong>Status:</strong> ${escapeHtml(String(stage).replace('_', ' '))}</div>
             </div>
             <p style="margin:20px 0 0;font-size:13px;color:#666">Questions? WhatsApp +256 792 085 773 or reply to this email.</p>
             <p style="margin:12px 0 0;font-size:13px;color:#444">Warm regards,<br/>The InnerSpark Africa Team</p>

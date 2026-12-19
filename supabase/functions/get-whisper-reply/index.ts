@@ -29,13 +29,36 @@ Deno.serve(async (req) => {
     if (!data) return json({ error: 'Not found' }, 404)
 
     const whisper = data as Record<string, any>
-    let replyAudioUrl: string | null = null
-    if (whisper.reply_audio_path) {
-      const { data: signed } = await admin.storage
-        .from('whispers')
-        .createSignedUrl(whisper.reply_audio_path, 60 * 60) // 1 hour
-      replyAudioUrl = signed?.signedUrl || null
+
+    // Audio is served through this function, which re-checks the whisper on every
+    // request. Once a whisper or its reply is removed, the audio stops playing at once.
+    if (url.searchParams.get('audio') === '1') {
+      if (!whisper.reply_audio_path) return json({ error: 'Not found' }, 404)
+      const { data: file, error: dlErr } = await admin.storage.from('whispers').download(whisper.reply_audio_path)
+      if (dlErr || !file) return json({ error: 'Not found' }, 404)
+      const all = new Uint8Array(await file.arrayBuffer())
+      const type = file.type || 'audio/webm'
+      const base = { ...corsHeaders, 'Content-Type': type, 'Accept-Ranges': 'bytes', 'Cache-Control': 'no-store' }
+      const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get('range') || '')
+      if (range && (range[1] || range[2])) {
+        let start = range[1] ? parseInt(range[1], 10) : Math.max(0, all.length - parseInt(range[2], 10))
+        let end = range[1] && range[2] ? parseInt(range[2], 10) : all.length - 1
+        if (Number.isNaN(start) || start >= all.length) {
+          return new Response(null, { status: 416, headers: { ...base, 'Content-Range': `bytes */${all.length}` } })
+        }
+        end = Math.min(end, all.length - 1)
+        start = Math.max(0, start)
+        return new Response(all.subarray(start, end + 1), {
+          status: 206,
+          headers: { ...base, 'Content-Range': `bytes ${start}-${end}/${all.length}`, 'Content-Length': String(end - start + 1) },
+        })
+      }
+      return new Response(all, { status: 200, headers: { ...base, 'Content-Length': String(all.length) } })
     }
+
+    const replyAudioUrl: string | null = whisper.reply_audio_path
+      ? `${Deno.env.get('SUPABASE_URL')}/functions/v1/get-whisper-reply?token=${encodeURIComponent(token)}&audio=1`
+      : null
 
     return json({
       status: whisper.status,

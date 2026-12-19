@@ -1,3 +1,4 @@
+import { csvSafeCell } from "@/lib/csv";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -87,7 +88,7 @@ const AdminEnquiriesTab = () => {
       r.name || "", r.phone || "", r.email || "", r.concern || "",
       r.handled ? "Handled" : "Pending",
     ]);
-    const csv = [header, ...lines].map((row) => row.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+    const csv = [header, ...lines].map((row) => row.map((c) => csvSafeCell(c)).join(",")).join("\n");
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
     const a = document.createElement("a"); a.href = url; a.download = `enquiries-${Date.now()}.csv`; a.click();
     URL.revokeObjectURL(url);

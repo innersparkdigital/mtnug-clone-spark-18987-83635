@@ -165,7 +165,7 @@ Deno.serve(async (req) => {
           } else {
             const errText = await response.text()
             failedCount++
-            console.error(`Failed to send to ${email}:`, errText)
+            console.error('Newsletter send failed for one recipient:', errText.slice(0, 200))
             await supabase.from('email_send_log').insert({
               message_id: messageId,
               template_name: 'newsletter',
@@ -179,7 +179,7 @@ Deno.serve(async (req) => {
           await new Promise(r => setTimeout(r, 100))
         } catch (err) {
           failedCount++
-          console.error(`Error sending to ${email}:`, err)
+          console.error('Newsletter send error for one recipient:', err instanceof Error ? err.message : 'unknown')
           await supabase.from('email_send_log').insert({
             message_id: messageId,
             template_name: 'newsletter',

@@ -1,3 +1,4 @@
+import DOMPurify from "dompurify";
 import { useEffect, useState } from "react";
 import { useParams, Link, Navigate } from "react-router-dom";
 import { Helmet } from "react-helmet";
@@ -49,7 +50,7 @@ const CmsEventPost = () => {
           )}
           {event.hero_image_url && <img src={event.hero_image_url} alt={event.title} className="w-full rounded-xl mb-8 aspect-video object-cover" />}
           {event.summary && <p className="text-lg text-muted-foreground mb-6 leading-relaxed">{event.summary}</p>}
-          <div className="prose prose-lg max-w-none text-foreground" dangerouslySetInnerHTML={{ __html: event.body }} />
+          <div className="prose prose-lg max-w-none text-foreground" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(event.body || "") }} />
         </article>
       </main>
       <Footer />

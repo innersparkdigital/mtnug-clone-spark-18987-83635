@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { authenticateCronRequest } from "../_shared/cron-auth.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -16,6 +17,10 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders })
   }
+  // Only the scheduler may run this job.
+  const cronDenied = authenticateCronRequest(req);
+  if (cronDenied) return cronDenied;
+  console.log('Scheduled newsletter check started');
 
   const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY')
   const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY')

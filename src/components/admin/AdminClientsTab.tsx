@@ -1,3 +1,4 @@
+import { csvSafeCell } from "@/lib/csv";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import ClientSetupInviteButton from "@/components/ClientSetupInviteButton";
 import { supabase } from "@/integrations/supabase/client";
@@ -443,6 +444,16 @@ const AdminClientsTab = () => {
   const confirmDelete = async () => {
     if (!deleteRow) return;
     setDeleting(true);
+    // Withdraw the client's stored receipt first so links already shared stop working.
+    if (deleteRow.receipt_number || (deleteRow as any).receipt_url) {
+      const { error: revokeError } = await supabase.functions.invoke("send-receipt-email", {
+        body: { action: "revoke", client_id: deleteRow.id },
+      });
+      if (revokeError) {
+        setDeleting(false);
+        return toast.error("Could not withdraw this client's receipt, so the client was not deleted. Please try again.");
+      }
+    }
     const { error } = await supabase.rpc("admin_delete_client" as any, { _client_id: deleteRow.id });
     setDeleting(false);
     setDeleteRow(null);
@@ -493,7 +504,7 @@ const AdminClientsTab = () => {
       r.amount_ugx ?? "", r.therapist_share_ugx ?? "", r.innerspark_share_ugx ?? "",
       r.paid_status || "", r.receipt_number || "",
     ]);
-    const csv = [header, ...lines].map((row) => row.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+    const csv = [header, ...lines].map((row) => row.map((c) => csvSafeCell(c)).join(",")).join("\n");
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
     const a = document.createElement("a"); a.href = url; a.download = `all-clients-${Date.now()}.csv`; a.click();
     URL.revokeObjectURL(url);

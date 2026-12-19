@@ -1,3 +1,18 @@
+import { escapeDeep, isEmail } from "../_shared/authz.ts";
+import { recentlySubmitted, signedInTeamMember } from "../_shared/recipient-binding.ts";
+
+// Who may send what:
+//  - internal notices always go to our own inbox, whatever the request says;
+//  - finance and backup emails need a signed-in team member;
+//  - confirmations go only to an address that has just been submitted through a site form.
+const INTERNAL_NOTICE_TYPES = new Set([
+  'contact-inquiry', 'career-application-notify', 'app-waitlist-notify', 'business-inquiry-notify',
+  'professional-application-notify', 'newsletter-notify', 'account-deletion-notify',
+])
+const TEAM_ONLY_TYPES = new Set(['invoice', 'payment-receipt', 'invoice-reminder', 'backup'])
+const INTERNAL_INBOXES = new Set(['info@innersparkafrica.com', 'support@innersparkafrica.com'])
+const cleanSubject = (v: string) => String(v || '').replace(/[\r\n]+/g, ' ').slice(0, 200)
+
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -32,9 +47,36 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const { type, to, data } = await req.json()
+    const { type, to: requestedTo, data: rawData } = await req.json()
+    let to: string = typeof requestedTo === 'string' ? requestedTo.trim() : ''
 
-    if (!type || !to) {
+    const teamMember = await signedInTeamMember(req)
+    if (typeof type === 'string' && INTERNAL_NOTICE_TYPES.has(type)) {
+      // Internal notices never leave our own inboxes.
+      to = INTERNAL_INBOXES.has(to.toLowerCase()) ? to.toLowerCase() : 'info@innersparkafrica.com'
+    } else if (typeof type === 'string' && TEAM_ONLY_TYPES.has(type)) {
+      if (!teamMember) {
+        return new Response(JSON.stringify({ error: 'Sign-in required' }), {
+          status: 401,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        })
+      }
+    } else if (!teamMember) {
+      if (!isEmail(to) || !(await recentlySubmitted(to))) {
+        // Nothing to confirm for this address: answer quietly without sending anything.
+        return new Response(JSON.stringify({ success: true, skipped: true }), {
+          status: 200,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        })
+      }
+    }
+    // Text typed into forms is always shown as plain text. Team-only emails are built
+    // from records our own staff manage and already escape their fields.
+    const data = TEAM_ONLY_TYPES.has(type) && type !== 'backup'
+      ? (rawData || {})
+      : escapeDeep(rawData && typeof rawData === 'object' ? rawData : {})
+
+    if (!type || !isEmail(to)) {
       return new Response(JSON.stringify({ error: 'type and to are required' }), {
         status: 400,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -59,22 +101,22 @@ Deno.serve(async (req) => {
       body: JSON.stringify({
         from: FINANCE_TYPES.has(type) ? FINANCE_FROM_EMAIL : FROM_EMAIL,
         to: [to],
-        subject: email.subject,
+        subject: cleanSubject(email.subject),
         html: email.html,
-        ...(email.replyTo ? { reply_to: email.replyTo } : {}),
+        ...(email.replyTo && isEmail(email.replyTo) ? { reply_to: email.replyTo } : {}),
       }),
     })
 
     const result = await response.json()
     if (!response.ok) {
-      console.error('Resend API error:', JSON.stringify(result))
-      return new Response(JSON.stringify({ error: `Email send failed [${response.status}]`, details: result }), {
+      console.error('Resend API error:', response.status, String(result?.name || ''))
+      return new Response(JSON.stringify({ error: `Email send failed [${response.status}]` }), {
         status: response.status,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       })
     }
 
-    console.log('Email sent via Resend:', { type, to })
+    console.log('Email sent via Resend:', { type })
     return new Response(JSON.stringify({ success: true, id: result.id }), {
       status: 200,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },

@@ -1,3 +1,4 @@
+import { csvSafeCell } from "@/lib/csv";
 import { useState, useEffect, useMemo } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -140,7 +141,7 @@ const TrainingRegistrationsTab = () => {
       trainingMap[r.training_id] || r.training_id,
       new Date(r.created_at).toLocaleString(),
     ]);
-    const csv = [headers, ...rows].map(row => row.map(v => `"${v}"`).join(',')).join('\n');
+    const csv = [headers, ...rows].map(row => row.map(v => csvSafeCell(v)).join(',')).join('\n');
     const blob = new Blob([csv], { type: 'text/csv' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');

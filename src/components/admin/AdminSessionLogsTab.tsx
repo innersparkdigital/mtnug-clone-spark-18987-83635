@@ -1,3 +1,4 @@
+import { csvSafeCell } from "@/lib/csv";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -188,7 +189,7 @@ const AdminSessionLogsTab = () => {
       l.next_appt_booked, l.next_appt_date || "", l.next_appt_service || "",
       l.notes || "", l.created_at, l.source === "feedback" ? "Therapist feedback form" : "Client record",
     ]);
-    const csv = [header, ...lines].map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+    const csv = [header, ...lines].map((r) => r.map((c) => csvSafeCell(c)).join(",")).join("\n");
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
     const a = document.createElement("a"); a.href = url; a.download = `session-logs-${Date.now()}.csv`; a.click();
     URL.revokeObjectURL(url);

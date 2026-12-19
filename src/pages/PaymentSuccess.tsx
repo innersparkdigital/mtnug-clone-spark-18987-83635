@@ -59,7 +59,9 @@ const PaymentSuccess = () => {
     if (orderTrackingId) {
       checkPesaPalStatus(orderTrackingId);
     } else {
-      setStatus("success");
+      // Without a payment reference there is nothing to confirm, so we never
+      // treat the visit as a completed payment.
+      setStatus("pending");
     }
   }, [orderTrackingId]);
 
@@ -116,6 +118,7 @@ const PaymentSuccess = () => {
             templateName: "payment-receipt",
             recipientEmail: booking.formData.email,
             idempotencyKey: `receipt-${booking.merchantReference}`,
+            orderTrackingId,
             templateData: {
               name: booking.formData.name,
               amount: booking.amount,

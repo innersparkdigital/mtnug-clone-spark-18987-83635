@@ -1,3 +1,4 @@
+import { csvSafeCell } from "@/lib/csv";
 import { useEffect, useState, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
@@ -539,10 +540,7 @@ const ReferralsTab = () => {
       return;
     }
     const header = ["#", "Full Name", "Phone", "Email", "Facility", "Location", "Status", "Onboarded", "Credentials Email", "Email Sent At"];
-    const escape = (v: any) => {
-      const s = v === null || v === undefined ? "" : String(v);
-      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-    };
+    const escape = (v: any) => csvSafeCell(v);
     const lines = [header.join(",")];
     rows.forEach((d, i) => {
       lines.push([

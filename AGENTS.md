@@ -9,3 +9,8 @@
 
 # Reach map
 - Keep geographic outlines local in `src/assets/maps/worldPaths.ts` and render the reach section through the shared homepage layout; this avoids external map requests and keeps country pages consistent.
+# Backend function access
+- Scheduled functions authenticate with `_shared/cron-auth.ts` and are scheduled only through managed HTTP schedules; staff-only functions call `requireRole` from `_shared/authz.ts`, so no function relies on being unlisted.
+- Public email functions send confirmations only to an address found by `_shared/recipient-binding.ts` in a just-saved form record, and internal notices only to our own inboxes; a new public form must save its record before requesting its email.
+- Send email through the Resend connector gateway, not `api.resend.com`, because the stored key is a connector key.
+- Build every CSV cell with `csvSafeCell` from `src/lib/csv.ts` so exports cannot carry spreadsheet formulas.

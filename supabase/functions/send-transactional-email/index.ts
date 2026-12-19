@@ -2,6 +2,12 @@ import * as React from 'npm:react@18.3.1'
 import { renderAsync } from 'npm:@react-email/components@0.0.22'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { TEMPLATES } from '../_shared/transactional-email-templates/registry.ts'
+import { recentlySubmitted, signedInTeamMember } from '../_shared/recipient-binding.ts'
+import { isEmail } from '../_shared/authz.ts'
+import { pesapalStatus, isCompleted, isTrackingId } from '../_shared/pesapal.ts'
+
+// Templates a visitor's own form may trigger, and only for the address they just gave us.
+const FORM_CONFIRMATION_TEMPLATES = new Set(['contact-confirmation', 'b2b-company-confirmation', 'mindcheck-results'])
 
 // Configuration baked in at scaffold time — do NOT change these manually.
 // To update, re-run the email domain setup flow.
@@ -13,7 +19,7 @@ const SITE_NAME = "InnerSpark Africa"
 const FROM_ADDRESS = `${SITE_NAME} <noreply@innersparkafrica.com>`
 const REPLY_TO = "info@innersparkafrica.com"
 const ADMIN_NOTIFICATION_EMAIL = "info@innersparkafrica.com"
-const RESEND_GATEWAY_URL = "https://api.resend.com"
+const RESEND_GATEWAY_URL = "https://connector-gateway.lovable.dev/resend"
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -60,11 +66,13 @@ Deno.serve(async (req) => {
   let idempotencyKey: string
   let messageId: string
   let templateData: Record<string, any> = {}
+  let orderTrackingId: unknown = null
   try {
     const body = await req.json()
     templateName = body.templateName || body.template_name
     recipientEmail = body.recipientEmail || body.recipient_email
     messageId = crypto.randomUUID()
+    orderTrackingId = body.orderTrackingId || body.order_tracking_id || null
     idempotencyKey = body.idempotencyKey || body.idempotency_key || messageId
     if (body.templateData && typeof body.templateData === 'object') {
       templateData = body.templateData
@@ -125,6 +133,45 @@ Deno.serve(async (req) => {
   // Create Supabase client with service role (bypasses RLS)
   const supabase = createClient(supabaseUrl, supabaseServiceKey)
 
+  // Who may send this email. Team members (staff, active therapists, company HR)
+  // may send any template. Everyone else may only cause:
+  //  - a form confirmation to an address that was just submitted through a site form,
+  //  - screening results to an address that belongs to a registered employee,
+  //  - a payment receipt for a payment the payment provider confirms as completed.
+  const deny = (status: number, error: string) =>
+    new Response(JSON.stringify({ error }), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
+  const quietSkip = () =>
+    new Response(JSON.stringify({ success: true, skipped: true }), { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
+  if (!isEmail(effectiveRecipient)) return deny(400, 'A valid recipientEmail is required')
+  const teamMember = template.to ? { userId: 'fixed-recipient' } : await signedInTeamMember(req)
+  if (!teamMember) {
+    if (FORM_CONFIRMATION_TEMPLATES.has(templateName)) {
+      if (!(await recentlySubmitted(effectiveRecipient))) return quietSkip()
+    } else if (templateName === 'b2b-employee-results') {
+      const { data: emp } = await supabase
+        .from('corporate_employees')
+        .select('id')
+        .ilike('email', effectiveRecipient.replace(/[\\%_]/g, (c: string) => `\\${c}`))
+        .limit(1)
+      if (!emp || emp.length === 0) return quietSkip()
+    } else if (templateName === 'payment-receipt') {
+      if (!isTrackingId(orderTrackingId)) return deny(403, 'Payment could not be confirmed')
+      try {
+        const paid = await pesapalStatus(orderTrackingId)
+        if (!isCompleted(paid)) return deny(403, 'Payment could not be confirmed')
+        // The receipt shows what the payment provider recorded, not what the request claims.
+        if (paid.amount != null) templateData.amount = paid.amount
+        if (paid.currency) templateData.currency = paid.currency
+        if (paid.merchant_reference) templateData.merchantReference = paid.merchant_reference
+        idempotencyKey = `receipt-${orderTrackingId}`
+      } catch {
+        return deny(502, 'Payment could not be confirmed')
+      }
+    } else {
+      return deny(401, 'Sign-in required')
+    }
+  }
+
   // 2. Check suppression list (fail-closed: if we can't verify, don't send)
   const { data: suppressed, error: suppressionError } = await supabase
     .from('suppressed_emails')
@@ -133,10 +180,7 @@ Deno.serve(async (req) => {
     .maybeSingle()
 
   if (suppressionError) {
-    console.error('Suppression check failed — refusing to send', {
-      error: suppressionError,
-      effectiveRecipient,
-    })
+    console.error('Suppression check failed — refusing to send', { error: suppressionError?.message })
     return new Response(
       JSON.stringify({ error: 'Failed to verify suppression status' }),
       {
@@ -155,7 +199,7 @@ Deno.serve(async (req) => {
       status: 'suppressed',
     })
 
-    console.log('Email suppressed', { effectiveRecipient, templateName })
+    console.log('Email suppressed', { templateName })
     return new Response(
       JSON.stringify({ success: false, reason: 'email_suppressed' }),
       {
@@ -177,10 +221,7 @@ Deno.serve(async (req) => {
     .maybeSingle()
 
   if (tokenLookupError) {
-    console.error('Token lookup failed', {
-      error: tokenLookupError,
-      email: normalizedEmail,
-    })
+    console.error('Token lookup failed', { error: tokenLookupError?.message })
     await supabase.from('email_send_log').insert({
       message_id: messageId,
       template_name: templateName,
@@ -239,10 +280,7 @@ Deno.serve(async (req) => {
       .maybeSingle()
 
     if (reReadError || !storedToken) {
-      console.error('Failed to read back unsubscribe token after upsert', {
-        error: reReadError,
-        email: normalizedEmail,
-      })
+      console.error('Failed to read back unsubscribe token after upsert', { error: reReadError?.message })
       await supabase.from('email_send_log').insert({
         message_id: messageId,
         template_name: templateName,
@@ -262,9 +300,7 @@ Deno.serve(async (req) => {
   } else {
     // Token exists but is already used — email should have been caught by suppression check above.
     // This is a safety fallback; log and skip sending.
-    console.warn('Unsubscribe token already used but email not suppressed', {
-      email: normalizedEmail,
-    })
+    console.warn('Unsubscribe token already used but email not suppressed', { templateName })
     await supabase.from('email_send_log').insert({
       message_id: messageId,
       template_name: templateName,
@@ -350,7 +386,8 @@ Deno.serve(async (req) => {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${RESEND_API_KEY}`,
+          'Authorization': `Bearer ${Deno.env.get('LOVABLE_API_KEY')}`,
+          'X-Connection-Api-Key': RESEND_API_KEY,
           'Idempotency-Key': idempotencyKey,
         },
         body: JSON.stringify({
@@ -383,7 +420,7 @@ Deno.serve(async (req) => {
   }
 
   if (!providerMessageId) {
-    console.error('Resend send failed', { templateName, effectiveRecipient, lastError })
+    console.error('Resend send failed', { templateName, lastError })
     await supabase.from('email_send_log').insert({
       message_id: messageId,
       template_name: templateName,
@@ -391,7 +428,7 @@ Deno.serve(async (req) => {
       status: 'failed',
       error_message: lastError || 'Unknown send failure',
     })
-    return new Response(JSON.stringify({ error: 'Failed to send email', detail: lastError }), {
+    return new Response(JSON.stringify({ error: 'Failed to send email' }), {
       status: 502,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     })
@@ -405,7 +442,7 @@ Deno.serve(async (req) => {
     metadata: { provider: 'resend', provider_message_id: providerMessageId, bcc_admin: !!bcc },
   })
 
-  console.log('Transactional email sent via Resend', { templateName, effectiveRecipient, providerMessageId })
+  console.log('Transactional email sent via Resend', { templateName, providerMessageId })
 
   return new Response(
     JSON.stringify({ success: true, provider: 'resend', id: providerMessageId }),

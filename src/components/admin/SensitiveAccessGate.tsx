@@ -18,7 +18,7 @@ interface Props {
 
 /**
  * Wraps sensitive admin pages and requires the user to re-enter their password
- * before unlocking. The unlock token is cached in sessionStorage with a TTL.
+ * before unlocking. The server decides whether the password was entered recently.
  */
 const SensitiveAccessGate = ({ pageKey, pageLabel, children, ttlMinutes = 30 }: Props) => {
   const { user } = useAuth();
@@ -27,17 +27,24 @@ const SensitiveAccessGate = ({ pageKey, pageLabel, children, ttlMinutes = 30 }: 
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
+  // Whether the page is unlocked is decided by the server, from when this sign-in
+  // last had its password entered. Nothing stored in the browser can unlock it.
+  const checkServer = async () => {
+    const { data, error } = await (supabase as any).rpc("has_recent_password_check", { _minutes: ttlMinutes });
+    return !error && data === true;
+  };
+
   useEffect(() => {
-    const raw = sessionStorage.getItem(storageKey);
-    if (raw) {
-      const expires = Number(raw);
-      if (Number.isFinite(expires) && expires > Date.now()) {
-        setUnlocked(true);
-      } else {
-        sessionStorage.removeItem(storageKey);
-      }
-    }
-  }, [storageKey]);
+    let cancelled = false;
+    sessionStorage.removeItem(storageKey);
+    checkServer().then((ok) => { if (!cancelled) setUnlocked(ok); });
+    // Lock again as soon as the allowed time has passed.
+    const timer = window.setInterval(() => {
+      checkServer().then((ok) => { if (!cancelled) setUnlocked(ok); });
+    }, 60_000);
+    return () => { cancelled = true; window.clearInterval(timer); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [storageKey, ttlMinutes]);
 
   const verify = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -49,9 +56,11 @@ const SensitiveAccessGate = ({ pageKey, pageLabel, children, ttlMinutes = 30 }: 
       toast.error("Incorrect password");
       return;
     }
-    const expires = Date.now() + ttlMinutes * 60 * 1000;
-    sessionStorage.setItem(storageKey, String(expires));
     setPassword("");
+    if (!(await checkServer())) {
+      toast.error("Could not confirm your password. Please try again.");
+      return;
+    }
     setUnlocked(true);
     toast.success(`${pageLabel} unlocked`);
   };

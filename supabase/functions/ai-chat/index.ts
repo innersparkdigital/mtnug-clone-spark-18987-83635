@@ -610,7 +610,19 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    const { messages, session_id, anonymous_id, source_path } = await req.json();
+    const { messages: rawMessages, session_id, anonymous_id, source_path } = await req.json();
+    // Visitors may only supply their own and the assistant's turns. Anything else
+    // (for example a "system" instruction) is dropped, so the assistant's rules stay ours.
+    const messages: Array<{ role: "user" | "assistant"; content: string }> = Array.isArray(rawMessages)
+      ? rawMessages
+          .filter((m: any) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
+          .map((m: any) => ({ role: m.role, content: String(m.content).slice(0, 4000) }))
+      : [];
+    if (messages.length > 0 && messages[messages.length - 1].role !== "user") {
+      return new Response(JSON.stringify({ error: "messages required" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY missing");
 
@@ -647,7 +659,17 @@ Deno.serve(async (req) => {
     );
 
     // Ensure session exists
-    let sid = session_id as string | undefined;
+    let sid = typeof session_id === "string" && /^[0-9a-f-]{36}$/i.test(session_id) ? session_id : undefined;
+    // A conversation can only be continued by the visitor who started it. If the
+    // session does not belong to this visitor we quietly start a new one instead.
+    if (sid) {
+      const { data: owned } = await supabase
+        .from("chat_sessions")
+        .select("id, anonymous_id")
+        .eq("id", sid)
+        .maybeSingle();
+      if (!owned || !anonymous_id || owned.anonymous_id !== anonymous_id) sid = undefined;
+    }
     if (!sid) {
       const { data: created } = await supabase
         .from("chat_sessions")
