@@ -53,7 +53,7 @@ const ImpactCounter = () => {
           <p className="mt-5 max-w-lg text-base leading-7 text-muted-foreground">Wherever life takes you, you deserve someone who listens. Connect with InnerSpark therapists online, across Africa and around the world.</p>
           <p className="mt-3 max-w-lg text-base leading-7 text-muted-foreground">Support for every nationality, culture and background — with care that understands your story.</p>
           <nav aria-label="Explore therapy by country" className="mt-7 flex flex-wrap gap-2">
-            {visibleLocations.map((location) => (
+            {visibleLocations.filter((location) => location.name !== "South Africa").map((location) => (
               <Link key={location.name} to={location.path} aria-label={`Therapy in ${location.name}`} title={`Therapy in ${location.name}`} className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-border bg-background text-2xl shadow-sm transition-transform hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                 {location.image ? <img src={location.image} alt="" width={40} height={40} loading="lazy" decoding="async" className="h-full w-full object-cover" /> : <span aria-hidden="true">{location.flag}</span>}
               </Link>
