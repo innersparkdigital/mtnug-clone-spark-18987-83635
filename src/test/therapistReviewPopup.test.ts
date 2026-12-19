@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allowsReviewPopup, isPositivePublicReview, publicReviewerName, type PopupReview } from "../lib/therapistReviewPopup";
+import { allowsReviewPopup, isPositivePublicReview, publicReviewerName, reviewPopupDelay, type PopupReview } from "../lib/therapistReviewPopup";
 
 const review: PopupReview = {
   id: "review-1", reviewer_name: "Verified Client", rating: 5, comment: null,
@@ -8,6 +8,12 @@ const review: PopupReview = {
 };
 
 describe("positive public therapist feedback", () => {
+  it("shows promptly and keeps scheduling ratings beyond three appearances", () => {
+    expect(reviewPopupDelay(false, 0)).toBe(3000);
+    expect(reviewPopupDelay(true, 0)).toBe(15000);
+    expect(reviewPopupDelay(false, 3)).toBe(12000);
+    expect(reviewPopupDelay(false, 20)).toBe(12000);
+  });
   it("accepts only verified four- and five-star reviews", () => {
     expect(isPositivePublicReview(review)).toBe(true);
     expect(isPositivePublicReview({ ...review, rating: 4 })).toBe(true);

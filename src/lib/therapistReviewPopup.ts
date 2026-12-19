@@ -24,3 +24,8 @@ export function allowsReviewPopup(path: string): boolean {
   if (path.startsWith("/learning/")) return false;
   return path === "/" || /^\/(learning|services|about|specialists|specialist|find-therapist|book-therapist|online-therapy|chat-therapy|blog|resources|therapy-in-uganda|therapy-in-kampala|counselling-services-uganda|depression-therapy-uganda|anxiety-counselling-uganda|relationship-counselling-uganda|marriage-counselling-kampala|therapist-near-me-kampala|therapy-for-teens-uganda|trauma-therapy-uganda|kenya|uganda|nigeria|ghana|south-africa|africa|diaspora|executives|students)(\/|$)/.test(path);
 }
+
+// Keep genuine ratings rotating throughout a visit until the visitor dismisses them.
+export function reviewPopupDelay(visible: boolean, appearances: number): number {
+  return visible ? 15000 : appearances === 0 ? 3000 : 12000;
+}

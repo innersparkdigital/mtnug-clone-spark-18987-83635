@@ -240,9 +240,11 @@ const App = () => (
                   <HideOnAmaniPages>
                     <AIChatWidget />
                     <WhisperFloatingWidget />
-                    <TherapistReviewPopup />
                   </HideOnAmaniPages>
                 </DeferredMount>
+                <HideOnAmaniPages>
+                  <TherapistReviewPopup />
+                </HideOnAmaniPages>
                 <GlobalBookingModal />
               </Suspense>
 

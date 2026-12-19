@@ -4,7 +4,7 @@ import { Link, useLocation } from "react-router-dom";
 import { ArrowRight, Star, UserRound, X } from "lucide-react";
 import { formatDistanceToNowStrict } from "date-fns";
 import { supabase } from "@/integrations/supabase/client";
-import { allowsReviewPopup, isPositivePublicReview, publicReviewerName, type PopupReview } from "@/lib/therapistReviewPopup";
+import { allowsReviewPopup, isPositivePublicReview, publicReviewerName, reviewPopupDelay, type PopupReview } from "@/lib/therapistReviewPopup";
 import FloatingWhatsApp from "./FloatingWhatsApp";
 
 export default function TherapistReviewPopup() {
@@ -30,7 +30,7 @@ export default function TherapistReviewPopup() {
   });
 
   useEffect(() => {
-    if (!allowed || dismissed || !reviews.length || shown >= 3) {
+    if (!allowed || dismissed || !reviews.length) {
       setVisible(false);
       return;
     }
@@ -40,7 +40,7 @@ export default function TherapistReviewPopup() {
         setIndex((current) => (current + 1) % reviews.length);
         setShown((current) => current + 1);
       } else setVisible(true);
-    }, visible ? 10000 : shown === 0 ? 12000 : 24000);
+    }, reviewPopupDelay(visible, shown));
     return () => window.clearTimeout(timer);
   }, [allowed, dismissed, reviews.length, shown, visible]);
 
