@@ -69,12 +69,19 @@ const ImpactCounter = () => {
           <div className="flex aspect-[4/3] items-center justify-center overflow-hidden">
             <svg viewBox={region === "africa" ? "307 78 190 183" : "0 0 720 340"} className="h-full w-full" role="img" aria-labelledby="care-map-title">
               <title id="care-map-title">{region === "africa" ? "Online therapy destinations across Africa" : "Online therapy destinations around the world"}</title>
+              <defs>
+                <clipPath id="care-map-bounds">
+                  <rect x={region === "africa" ? 307 : 0} y={region === "africa" ? 78 : 0} width={region === "africa" ? 190 : 720} height={region === "africa" ? 183 : 340} />
+                </clipPath>
+              </defs>
+              <g clipPath="url(#care-map-bounds)">
               {worldPaths.map((country) => {
                 const location = locations.find((item) => item.name === country.name);
                 const outline = <path d={country.path} className={location ? "fill-primary/25 stroke-background transition-colors hover:fill-primary/50" : "fill-background stroke-border"} strokeWidth={region === "africa" ? 0.5 : 0.65} />;
                 return location ? <Link key={country.name} to={location.path} aria-label={`Explore therapy in ${location.name}`}><title>{location.name}</title>{outline}</Link> : <g key={country.name}>{outline}</g>;
               })}
               {visibleLocations.map((location) => <g key={location.name} pointerEvents="none"><circle cx={(location.lon + 180) * 2} cy={(85 - location.lat) * 2} r={region === "africa" ? 2.3 : 3.2} className="fill-primary stroke-background" strokeWidth="1" /></g>)}
+              </g>
             </svg>
           </div>
           <p className="mt-2 text-center text-xs text-muted-foreground">Online support destinations · All backgrounds welcome</p>
