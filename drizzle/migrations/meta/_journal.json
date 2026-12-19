@@ -29,6 +29,13 @@
       "when": 1797657916579,
       "tag": "0003_security_hardening_selected_findings",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797662614123,
+      "tag": "0004_anonymous_positive_therapist_fit_popup",
+      "breakpoints": true
     }
   ]
 }

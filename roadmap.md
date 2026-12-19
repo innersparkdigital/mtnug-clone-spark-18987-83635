@@ -1,4 +1,5 @@
 # Therapist review popup
+- [x] Include only positive structured therapist-fit answers, without client names or private comments.
 - [x] Add a dismissible popup using only genuine positive public therapist reviews.
 - [x] Verify eligibility rules, booking links, dismissal and phone placement.
 

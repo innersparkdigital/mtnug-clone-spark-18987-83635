@@ -5223,6 +5223,19 @@ export type Database = {
         }
         Returns: number
       }
+      positive_therapist_popup_reviews: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          comment: string
+          created_at: string
+          id: string
+          is_verified: boolean
+          rating: number
+          reviewer_name: string
+          specialists: Json
+          therapist_fit: string
+        }[]
+      }
       psych_confirm_order_paid: {
         Args: { _order_id: string; _payment_ref?: string }
         Returns: Json

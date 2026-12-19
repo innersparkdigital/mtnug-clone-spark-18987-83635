@@ -4,7 +4,7 @@ import { Link, useLocation } from "react-router-dom";
 import { ArrowRight, Star, UserRound, X } from "lucide-react";
 import { formatDistanceToNowStrict } from "date-fns";
 import { supabase } from "@/integrations/supabase/client";
-import { allowsReviewPopup, isPositivePublicReview, publicReviewerName, reviewPopupDelay, type PopupReview } from "@/lib/therapistReviewPopup";
+import { allowsReviewPopup, isPositivePublicReview, positiveTherapistFit, reviewPopupDelay, type PopupReview } from "@/lib/therapistReviewPopup";
 import FloatingWhatsApp from "./FloatingWhatsApp";
 
 export default function TherapistReviewPopup() {
@@ -27,17 +27,14 @@ export default function TherapistReviewPopup() {
     return () => { observer.disconnect(); window.removeEventListener("resize", update); };
   }, []);
   const { data: reviews = [] } = useQuery({
-    queryKey: ["positive-public-therapist-reviews"],
+    queryKey: ["positive-public-therapist-fit-reviews"],
     enabled: allowed && !dismissed,
     staleTime: 10 * 60 * 1000,
     retry: false,
     queryFn: async () => {
-      const { data, error } = await supabase.from("specialist_reviews")
-        .select("id, reviewer_name, rating, comment, is_verified, created_at, specialists!inner(id, name, image_url, is_active)")
-        .eq("is_verified", true).gte("rating", 4).lte("rating", 5).eq("specialists.is_active", true)
-        .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(12);
+      const { data, error } = await supabase.rpc("positive_therapist_popup_reviews");
       if (error) throw error;
-      return (data as PopupReview[]).filter(isPositivePublicReview);
+      return (data as unknown as PopupReview[]).filter((review) => isPositivePublicReview(review) && positiveTherapistFit(review.therapist_fit));
     },
   });
 
@@ -75,14 +72,17 @@ export default function TherapistReviewPopup() {
             {review.specialists.image_url ? <img src={review.specialists.image_url} alt={review.specialists.name} className="h-full w-full object-cover" loading="lazy" onError={(event) => { event.currentTarget.style.display = "none"; }} /> : <UserRound className="h-6 w-6" />}
           </div>
           <div className="min-w-0 flex-1 pr-5">
-            <p className="text-sm leading-5">{publicReviewerName(review.reviewer_name)} rated a session with <span className="font-semibold">{review.specialists.name}</span></p>
+            <p className="text-sm leading-5">A client rated a session with <span className="font-semibold">{review.specialists.name}</span></p>
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <span role="img" aria-label={`${review.rating} out of 5 stars`} className="flex gap-0.5 text-review-star">
                 {Array.from({ length: 5 }, (_, star) => <Star key={star} aria-hidden="true" className={`h-3.5 w-3.5 ${star < review.rating ? "fill-current" : "text-muted-foreground/30"}`} />)}
               </span>
               {dateLabel && <span className="text-xs text-muted-foreground">{dateLabel}</span>}
             </div>
-            {review.comment?.trim() ? <p className="mt-2 line-clamp-3 text-sm leading-5 text-muted-foreground">“{review.comment.trim()}”</p> : <p className="mt-2 text-xs text-muted-foreground">Positive client rating</p>}
+            <div className="mt-2">
+              <p className="text-xs font-medium text-muted-foreground">Therapist fit</p>
+              <p className="mt-1 text-sm leading-5">“{positiveTherapistFit(review.therapist_fit)}”</p>
+            </div>
             <Link to={`/specialists/${review.specialists.id}`} onClick={close} className="mt-3 inline-flex items-center gap-1.5 rounded text-sm font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Book Now <ArrowRight className="h-4 w-4" /></Link>
           </div>
         </div>

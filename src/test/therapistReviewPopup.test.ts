@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allowsReviewPopup, isPositivePublicReview, publicReviewerName, reviewPopupDelay, type PopupReview } from "../lib/therapistReviewPopup";
+import { allowsReviewPopup, isPositivePublicReview, positiveTherapistFit, publicReviewerName, reviewPopupDelay, type PopupReview } from "../lib/therapistReviewPopup";
 
 const review: PopupReview = {
   id: "review-1", reviewer_name: "Verified Client", rating: 5, comment: null,
@@ -8,6 +8,13 @@ const review: PopupReview = {
 };
 
 describe("positive public therapist feedback", () => {
+  it("shows only genuine positive structured therapist-fit answers", () => {
+    expect(positiveTherapistFit("Very comfortable — felt safe and heard")).toBe("Very comfortable — felt safe and heard");
+    expect(positiveTherapistFit("Comfortable — it went well")).toBe("Comfortable — it went well");
+    for (const fit of ["Neutral — needs more time", "Not the right fit for me", "Private free-text comment", "", null, undefined]) {
+      expect(positiveTherapistFit(fit)).toBeNull();
+    }
+  });
   it("shows promptly and keeps scheduling ratings beyond three appearances", () => {
     expect(reviewPopupDelay(false, 0)).toBe(3000);
     expect(reviewPopupDelay(true, 0)).toBe(15000);
