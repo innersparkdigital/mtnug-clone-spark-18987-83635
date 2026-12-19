@@ -110,19 +110,19 @@ export default function MarketLocalContent({ market: m }: { market: MarketLandin
         </div>
       </section>
 
-      <section className="py-16 bg-foreground text-background">
+      <section className="py-16 bg-background text-foreground">
         <div className="container mx-auto px-4 text-center max-w-3xl">
           <h2 className="text-3xl md:text-4xl font-serif font-bold">Ready to talk to someone?</h2>
-          <p className="mt-4 text-background/80">Choose your therapist and preferred session format. We confirm the details privately on WhatsApp.</p>
+          <p className="mt-4 text-muted-foreground">Choose your therapist and preferred session format. We confirm the details privately on WhatsApp.</p>
           <div className="mt-7 flex flex-col sm:flex-row justify-center gap-3">
-            <Button asChild size="lg" className="rounded-full bg-background text-foreground hover:bg-background/90">
+            <Button asChild size="lg" className="rounded-full">
               <Link to={bookPath}>{m.finalCta}</Link>
             </Button>
-            <Button asChild size="lg" variant="outline" className="rounded-full border-background/40 text-background bg-transparent hover:bg-background/10">
+            <Button asChild size="lg" variant="outline" className="rounded-full border-primary/40 text-primary bg-transparent hover:bg-primary/10">
               <a href={waHref} target="_blank" rel="noopener noreferrer"><MessageCircle className="w-4 h-4 mr-2" />Ask on WhatsApp</a>
             </Button>
           </div>
-          <p className="text-xs text-background/60 mt-5">Video {m.videoPrice} · Chat {m.chatPrice} · {m.paymentLabel}</p>
+          <p className="text-xs text-muted-foreground mt-5">Video {m.videoPrice} · Chat {m.chatPrice} · {m.paymentLabel}</p>
         </div>
       </section>
     </>

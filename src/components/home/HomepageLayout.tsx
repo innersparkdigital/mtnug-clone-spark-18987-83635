@@ -52,7 +52,7 @@ export default function HomepageLayout({ market, localContent, banner }: Homepag
     <div className="min-h-screen bg-background pb-20 md:pb-0">
       <GeoCountryBanner />
       <Header />
-      <main>
+      <main className="homepage-surface">
         {v.hero && <HeroSection market={market} />}
         <SolutionsSection market={market} />
         <TrustStatsBar />

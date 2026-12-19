@@ -102,7 +102,7 @@ const HeroSection = ({ market }: { market?: MarketLanding }) => {
   const hiddenHasSrc = preloadNext;
 
   return (
-    <section className="relative min-h-[85vh] md:min-h-[90vh] flex items-center overflow-hidden">
+    <section className="homepage-hero relative min-h-[85vh] md:min-h-[90vh] flex items-center overflow-hidden">
       {/* Background */}
       <div className="absolute inset-0">
         {/* Solid fallback so there's never a flash of broken content */}

@@ -57,6 +57,7 @@ All colors MUST be HSL.
 @layer base {
   :root {
     --background: 0 0% 100%;
+    --homepage-surface: 232.5 100% 98.43%;
     /* InnerSpark dark text #1A1A2E */
     --foreground: 240 28% 14%;
 
@@ -112,6 +113,7 @@ All colors MUST be HSL.
 
   .dark {
     --background: 222 47% 11%;
+    --homepage-surface: 222 47% 11%;
     --foreground: 210 40% 98%;
 
     --card: 222 47% 11%;
@@ -463,6 +465,13 @@ All colors MUST be HSL.
 /* Fruitful-style section system (How it works, Concerns, Why InnerSpark, Built for Africa) */
 @layer components {
   .fr-section { @apply relative py-20 md:py-28 overflow-hidden; background: hsl(var(--secondary)); }
+  .homepage-surface,
+  .homepage-surface > section:not(.homepage-hero) {
+    background-color: hsl(var(--homepage-surface));
+  }
+  .homepage-surface > section:not(.homepage-hero) > div.absolute {
+    display: none;
+  }
   .fr-section-alt { @apply relative py-20 md:py-28 overflow-hidden; background: hsl(var(--background)); }
   .fr-eyebrow { @apply inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.08em] mb-5; background: hsl(var(--primary) / 0.1); color: hsl(var(--primary)); }
   .fr-title { @apply font-serif font-bold text-foreground tracking-tight leading-[1.05] text-4xl md:text-6xl; }
