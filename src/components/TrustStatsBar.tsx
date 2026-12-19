@@ -25,6 +25,7 @@ const TrustStatsBar = () => {
   return (
     <section aria-label="InnerSpark key figures" className="bg-background text-foreground py-12 md:py-16">
       <div className="container mx-auto px-4">
+        <h2 className="mb-10 text-center text-3xl md:text-4xl font-bold tracking-tight text-primary">Our Key Figures</h2>
         <div className={`grid grid-cols-2 ${colsClass} gap-6 md:gap-8`}>
           {items.map((stat, index) => {
             const Icon = ICONS[stat.icon || "Star"] || Star;
